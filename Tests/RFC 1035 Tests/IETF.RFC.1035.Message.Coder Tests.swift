@@ -280,7 +280,7 @@
         @Test
         func `truncation at every offset is rejected and the cursor is restored`() throws {
             let full = Hex.bytes(Vectors.queryExampleA)
-            for cut in [0, 4, 11, 12, 15, 20, full.count - 1] {
+            for cut in [0, 4, 11, 12, 15, 20, full.endIndex - 1] {
                 var input = full.prefix(cut)
                 #expect(throws: IETF.RFC.`1035`.Message.Failure.truncated) {
                     try IETF.RFC.`1035`.Message.coder.parse(&input)
@@ -330,7 +330,7 @@
 
     extension `IETF.RFC.1035.Message.Coder Tests`.`Name Compression` {
 
-        private func names(_ hexNames: [String]) throws -> [IETF.RFC.`1035`.Domain] {
+        private func names(_ hexNames: [String]) throws(IETF.RFC.`1035`.Message.Failure) -> [IETF.RFC.`1035`.Domain] {
             var input = Vectors.questions(hexNames)
             return try IETF.RFC.`1035`.Message.coder.parse(&input).questions.map(\.name)
         }
@@ -406,34 +406,34 @@
 
     extension `IETF.RFC.1035.Message.Coder Tests`.`Wire Labels` {
 
-        private func name(_ hex: String) throws -> IETF.RFC.`1035`.Domain {
+        private func name(_ hex: String) throws(IETF.RFC.`1035`.Message.Failure) -> IETF.RFC.`1035`.Domain? {
             var input = Vectors.questions([hex])
             let message = try IETF.RFC.`1035`.Message.coder.parse(&input)
-            return try #require(message.questions.first).name
+            return message.questions.first?.name
         }
 
         @Test
         func `decodes a digit-first label`() throws {
-            let domain = try name("0433636f6d03636f6d00")
+            let domain = try #require(try name("0433636f6d03636f6d00"))
             #expect(domain.labels.map(\.rawValue) == ["3com", "com"])
         }
 
         @Test
         func `decodes an underscore label`() throws {
-            let domain = try name("065f646d617263076578616d706c6500")
+            let domain = try #require(try name("065f646d617263076578616d706c6500"))
             #expect(domain.labels.map(\.rawValue) == ["_dmarc", "example"])
             #expect(domain.name == "_dmarc.example")
         }
 
         @Test
         func `escapes a period inside a label`() throws {
-            let domain = try name("03612e6200")
+            let domain = try #require(try name("03612e6200"))
             #expect(domain.labels.map(\.rawValue) == [#"a\.b"#])
         }
 
         @Test
         func `decodes the root name`() throws {
-            let domain = try name("00")
+            let domain = try #require(try name("00"))
             #expect(domain.labels.isEmpty)
             #expect(domain.rawValue == ".")
         }

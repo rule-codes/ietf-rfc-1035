@@ -20,18 +20,26 @@ extension IETF.RFC.`1035` {
     }
 }
 
+extension IETF.RFC.`1035`.Domain {
+
+    var folded: String {
+        let raw = rawValue
+        return raw.lowercased()
+    }
+}
+
 extension IETF.RFC.`1035`.Domain: Hashable {
 
     public func hash(into hasher: inout Hasher) {
-        hasher.combine(rawValue.lowercased())
+        hasher.combine(folded)
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.rawValue.lowercased() == rhs.rawValue.lowercased()
+        lhs.folded == rhs.folded
     }
 
     public static func == (lhs: Self, rhs: String) -> Bool {
-        lhs.rawValue.lowercased() == rhs.lowercased()
+        lhs.folded == rhs.lowercased()
     }
 }
 

@@ -15,6 +15,25 @@
     extension IETF.RFC.`1035`.Message.Header.Options {
 
         static let mask: UInt16 = 0x0780
+
+        var flags: UInt16 {
+            rawValue & Self.mask
+        }
+    }
+
+    extension IETF.RFC.`1035`.Message.Header.Opcode {
+
+        var flags: UInt16 {
+            (UInt16(rawValue) << IETF.RFC.`1035`.Message.Header.opcodeShift)
+                & IETF.RFC.`1035`.Message.Header.opcodeMask
+        }
+    }
+
+    extension IETF.RFC.`1035`.Message.Header.Rcode {
+
+        var flags: UInt16 {
+            UInt16(rawValue) & IETF.RFC.`1035`.Message.Header.rcodeMask
+        }
     }
 
     extension IETF.RFC.`1035`.Message.Header {
@@ -22,9 +41,9 @@
         public var flags: UInt16 {
             var word: UInt16 = 0
             if kind == .response { word |= Self.qrMask }
-            word |= (UInt16(opcode.rawValue) << Self.opcodeShift) & Self.opcodeMask
-            word |= options.rawValue & Options.mask
-            word |= UInt16(rcode.rawValue) & Self.rcodeMask
+            word |= opcode.flags
+            word |= options.flags
+            word |= rcode.flags
             return word
         }
 
@@ -36,7 +55,7 @@
             let opcode = Opcode(rawValue: UInt8((flags & Self.opcodeMask) >> Self.opcodeShift))
             let options = Options(rawValue: flags & Options.mask)
             let rcode = Rcode(rawValue: UInt8(flags & Self.rcodeMask))
-            self.init(id: id, kind: kind, opcode: opcode, options: options, rcode: rcode)
+            self.init(id: id, kind: kind, opcode: opcode, rcode: rcode, options: options)
         }
     }
 #endif

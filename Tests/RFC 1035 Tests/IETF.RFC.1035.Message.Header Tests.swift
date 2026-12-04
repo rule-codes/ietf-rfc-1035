@@ -68,8 +68,8 @@
                     id: 0xFFFF,
                     kind: .response,
                     opcode: IETF.RFC.`1035`.Message.Header.Opcode(rawValue: 15),
-                    options: [.authoritativeAnswer, .truncation, .recursionDesired, .recursionAvailable],
-                    rcode: IETF.RFC.`1035`.Message.Header.Rcode(rawValue: 15)
+                    rcode: IETF.RFC.`1035`.Message.Header.Rcode(rawValue: 15),
+                    options: [.authoritativeAnswer, .truncation, .recursionDesired, .recursionAvailable]
                 )
                 #expect(header.flags & 0x0070 == 0)
                 #expect(header.flags == 0xFF8F)
@@ -104,8 +104,8 @@
                         id: 0x7FFF,
                         kind: .response,
                         opcode: .inverseQuery,
-                        options: [.authoritativeAnswer, .truncation],
-                        rcode: .refused
+                        rcode: .refused,
+                        options: [.authoritativeAnswer, .truncation]
                     ),
                 ]
                 for header in headers {

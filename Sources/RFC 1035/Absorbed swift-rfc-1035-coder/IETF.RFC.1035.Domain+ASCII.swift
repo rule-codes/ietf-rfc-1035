@@ -11,14 +11,16 @@
             _ value: Self,
             into buffer: inout Buffer
         ) where Buffer.Element == ASCII.Code {
-            for byte in value.rawValue.utf8 { buffer.append(ASCII.Code(byte)) }
+            let raw = value.rawValue
+            for byte in raw.utf8 { buffer.append(ASCII.Code(byte)) }
         }
 
         public static func serialize<Buffer: RangeReplaceableCollection>(
             _ value: Self,
             into buffer: inout Buffer
         ) where Buffer.Element == Byte {
-            buffer.append(contentsOf: value.rawValue.utf8.lazy.map(Byte.init(bitPattern:)))
+            let raw = value.rawValue
+            buffer.append(contentsOf: raw.utf8.lazy.map(Byte.init(bitPattern:)))
         }
     }
 #endif

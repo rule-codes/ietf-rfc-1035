@@ -16,8 +16,8 @@ extension IETF.RFC.`1035`.Message {
             id: UInt16,
             kind: Kind,
             opcode: Opcode = .query,
-            options: Options = [],
-            rcode: Rcode = .noError
+            rcode: Rcode = .noError,
+            options: Options = []
         ) {
             self.id = id
             self.kind = kind
@@ -25,5 +25,19 @@ extension IETF.RFC.`1035`.Message {
             self.options = options
             self.rcode = rcode
         }
+    }
+}
+
+extension IETF.RFC.`1035`.Message.Header {
+
+    @available(*, deprecated, renamed: "init(id:kind:opcode:rcode:options:)")
+    public init(
+        id: UInt16,
+        kind: Kind,
+        opcode: Opcode = .query,
+        options: Options,
+        rcode: Rcode
+    ) {
+        self.init(id: id, kind: kind, opcode: opcode, rcode: rcode, options: options)
     }
 }
