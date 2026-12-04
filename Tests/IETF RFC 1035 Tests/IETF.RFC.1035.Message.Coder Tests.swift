@@ -441,7 +441,7 @@
         @Test
         func `round-trips a wire-legal name through the writer`() throws {
             let hex = "065f646d617263076578616d706c6500"
-            let question = IETF.RFC.`1035`.Question(name: try name(hex), type: .a)
+            let question = IETF.RFC.`1035`.Question(name: try #require(try name(hex)), type: .a)
             #expect(Hex.string(question.bytes) == hex + "00010001")
         }
 

@@ -30,14 +30,24 @@ extension IETF.RFC.`1035`.Message {
 
 extension IETF.RFC.`1035`.Message.Header {
 
-    @available(*, deprecated, renamed: "init(id:kind:opcode:rcode:options:)")
+    @available(*, deprecated, message: "rewrite: .init(id: $0, kind: $1, opcode: $2, rcode: $4, options: $3)")
     public init(
         id: UInt16,
         kind: Kind,
-        opcode: Opcode = .query,
+        opcode: Opcode,
         options: Options,
         rcode: Rcode
     ) {
         self.init(id: id, kind: kind, opcode: opcode, rcode: rcode, options: options)
+    }
+
+    @available(*, deprecated, message: "rewrite: .init(id: $0, kind: $1, rcode: $3, options: $2)")
+    public init(
+        id: UInt16,
+        kind: Kind,
+        options: Options,
+        rcode: Rcode
+    ) {
+        self.init(id: id, kind: kind, rcode: rcode, options: options)
     }
 }
