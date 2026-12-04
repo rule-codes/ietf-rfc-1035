@@ -3,7 +3,7 @@
     import Coder
     import Cursor
     import Parser
-    import RFC_1035
+    import IETF_RFC_1035
     import Serializer
     import Testing
 

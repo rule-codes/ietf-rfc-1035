@@ -1,4 +1,4 @@
-import RFC_1035
+import IETF_RFC_1035
 import Testing
 
 enum `RFC 1035 Tests` {}

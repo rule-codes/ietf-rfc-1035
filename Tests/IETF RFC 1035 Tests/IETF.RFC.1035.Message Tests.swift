@@ -1,4 +1,4 @@
-import RFC_1035
+import IETF_RFC_1035
 import Testing
 
 enum `IETF.RFC.1035.Message Tests` {}

@@ -2,7 +2,7 @@
     import ASCII
     import Binary
     import Byte
-    import RFC_1035
+    import IETF_RFC_1035
     import Testing
 
     enum `Serialization Equivalence Tests` {}

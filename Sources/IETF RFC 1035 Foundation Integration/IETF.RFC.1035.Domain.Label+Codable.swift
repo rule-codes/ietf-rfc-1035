@@ -1,6 +1,6 @@
-public import RFC_1035
+public import IETF_RFC_1035
 
-extension IETF.RFC.`1035`.Domain: Encodable, Decodable {
+extension IETF.RFC.`1035`.Domain.Label: Encodable, Decodable {
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.singleValueContainer()

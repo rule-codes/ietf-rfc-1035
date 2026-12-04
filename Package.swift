@@ -13,12 +13,12 @@ let package = Package(
     ],
     products: [
         .library(
-            name: "RFC 1035",
-            targets: ["RFC 1035"]
+            name: "IETF RFC 1035",
+            targets: ["IETF RFC 1035"]
         ),
         .library(
-            name: "RFC 1035 Foundation Integration",
-            targets: ["RFC 1035 Foundation Integration"]
+            name: "IETF RFC 1035 Foundation Integration",
+            targets: ["IETF RFC 1035 Foundation Integration"]
         ),
     ],
     traits: [
@@ -59,7 +59,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "RFC 1035",
+            name: "IETF RFC 1035",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "ASCII", package: "ascii"),
@@ -72,22 +72,22 @@ let package = Package(
             ]
         ),
         .target(
-            name: "RFC 1035 Foundation Integration",
+            name: "IETF RFC 1035 Foundation Integration",
             dependencies: [
-                .target(name: "RFC 1035")
+                .target(name: "IETF RFC 1035")
             ]
         ),
         .testTarget(
-            name: "RFC 1035 Foundation Integration Tests",
+            name: "IETF RFC 1035 Foundation Integration Tests",
             dependencies: [
-                .target(name: "RFC 1035"),
-                .target(name: "RFC 1035 Foundation Integration"),
+                .target(name: "IETF RFC 1035"),
+                .target(name: "IETF RFC 1035 Foundation Integration"),
             ]
         ),
         .testTarget(
-            name: "RFC 1035 Tests",
+            name: "IETF RFC 1035 Tests",
             dependencies: [
-                .target(name: "RFC 1035"),
+                .target(name: "IETF RFC 1035"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Coder", package: "coder"),

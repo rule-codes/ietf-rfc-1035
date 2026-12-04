@@ -1,6 +1,6 @@
 import Foundation
-import RFC_1035
-import RFC_1035_Foundation_Integration
+import IETF_RFC_1035
+import IETF_RFC_1035_Foundation_Integration
 import Testing
 
 @Suite
