@@ -12,14 +12,14 @@
 
         @Test
         func `reads a domain and stops at the first byte outside the presentation syntax`() throws {
-            var input: ArraySlice<Byte> = "example.com rest"
+            var input = [Byte](utf8: "example.com rest")[...]
             #expect(try IETF.RFC.`1035`.Domain.coder.parse(&input) == (try IETF.RFC.`1035`.Domain("example.com")))
             #expect(input.first == Byte(bitPattern: 0x20))
         }
 
         @Test
         func `rejects an invalid label and restores the cursor`() {
-            var input: ArraySlice<Byte> = "-example.com"
+            var input = [Byte](utf8: "-example.com")[...]
             #expect(throws: IETF.RFC.`1035`.Domain.Error.invalidLabel(.startsWithHyphen("-example"))) {
                 try IETF.RFC.`1035`.Domain.coder.parse(&input)
             }
@@ -28,7 +28,7 @@
 
         @Test
         func `rejects empty input`() {
-            var input: ArraySlice<Byte> = ""
+            var input = [Byte](utf8: "")[...]
             #expect(throws: IETF.RFC.`1035`.Domain.Error.empty) {
                 try IETF.RFC.`1035`.Domain.coder.parse(&input)
             }
@@ -37,7 +37,7 @@
         @Test
         func `round-trips`() throws {
             let domain = try IETF.RFC.`1035`.Domain("api.example.com")
-            #expect(try IETF.RFC.`1035`.Domain.coder.serialize(domain) == "api.example.com")
+            #expect(try IETF.RFC.`1035`.Domain.coder.serialize(domain) == [Byte](utf8: "api.example.com"))
 
             var input = try IETF.RFC.`1035`.Domain.coder.serialize(domain)[...]
             #expect(try IETF.RFC.`1035`.Domain.coder.parse(&input) == domain)
@@ -45,7 +45,7 @@
 
         @Test
         func `a label reads and stops at the period`() throws {
-            var input: ArraySlice<Byte> = "example.com"
+            var input = [Byte](utf8: "example.com")[...]
             #expect(try IETF.RFC.`1035`.Domain.Label.coder.parse(&input) == "example")
             #expect(input.first == Byte(bitPattern: 0x2E))
         }
@@ -53,7 +53,7 @@
         @Test
         func `a label round-trips`() throws {
             let label = try IETF.RFC.`1035`.Domain.Label("example")
-            #expect(try IETF.RFC.`1035`.Domain.Label.coder.serialize(label) == "example")
+            #expect(try IETF.RFC.`1035`.Domain.Label.coder.serialize(label) == [Byte](utf8: "example"))
         }
     }
 #endif
