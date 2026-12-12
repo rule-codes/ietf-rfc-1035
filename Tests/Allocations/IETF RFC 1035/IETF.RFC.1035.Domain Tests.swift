@@ -1,0 +1,36 @@
+#if (os(macOS) || os(Linux)) && !DEBUG
+    import Benchmark
+    import IETF_RFC_1035
+    import Testing
+
+    extension Allocations {
+        @Test
+        func `IETF.RFC.1035.Domain.init(labels:) keeps one array of labels`() {
+            let names = ["example", "com"]
+            Self.record("IETF.RFC.`1035`.Domain.init(labels:)", expected: 1) {
+                Benchmark.consume(
+                    Result { () throws(IETF.RFC.`1035`.Domain.Error) in try IETF.RFC.`1035`.Domain(labels: names) }
+                )
+            }
+        }
+
+        @Test
+        func `IETF.RFC.1035.Domain.root(_:_:) keeps one array of labels`() {
+            Self.record("IETF.RFC.`1035`.Domain.root(_:_:)", expected: 1) {
+                Benchmark.consume(
+                    Result { () throws(IETF.RFC.`1035`.Domain.Error) in try IETF.RFC.`1035`.Domain.root("example", "com") }
+                )
+            }
+        }
+
+        @Test
+        func `IETF.RFC.1035.Domain.addingSubdomain(_:) keeps one array of labels`() throws {
+            let domain = try IETF.RFC.`1035`.Domain("example.com")
+            Self.record("IETF.RFC.`1035`.Domain.addingSubdomain(_:)", expected: 1) {
+                Benchmark.consume(
+                    Result { () throws(IETF.RFC.`1035`.Domain.Error) in try domain.addingSubdomain(["www"]) }
+                )
+            }
+        }
+    }
+#endif

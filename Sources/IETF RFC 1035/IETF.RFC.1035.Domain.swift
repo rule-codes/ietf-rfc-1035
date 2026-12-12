@@ -137,21 +137,20 @@ extension IETF.RFC.`1035`.Domain {
     }
 
     public func addingSubdomain(_ components: [String]) throws(Error) -> IETF.RFC.`1035`.Domain {
-        var newLabels: [Label] = []
+        guard components.count + labels.count <= Limits.maxLabels else {
+            throw Error.tooManyLabels
+        }
+        var allLabels: [Label] = []
+        allLabels.reserveCapacity(components.count + labels.count)
         for component in components {
             do throws(Label.Error) {
-                try newLabels.append(Label(component))
+                try allLabels.append(Label(component))
             } catch {
                 throw Error.invalidLabel(error)
             }
         }
-
-        let allLabels = newLabels + labels
-        guard allLabels.count <= Limits.maxLabels else {
-            throw Error.tooManyLabels
-        }
-
-        let newName = (components + labels.map({ $0.description })).joined(separator: ".")
+        allLabels.append(contentsOf: labels)
+        let newName = Self.name(of: allLabels)
         guard newName.count <= Limits.maxLength else {
             throw Error.tooLong(newName.count)
         }
@@ -166,14 +165,14 @@ extension IETF.RFC.`1035`.Domain {
     public func parent() throws(Error) -> IETF.RFC.`1035`.Domain? {
         guard labels.count > 1 else { return nil }
         let parentLabels = Array(labels.dropFirst())
-        let parentName = parentLabels.map({ $0.description }).joined(separator: ".")
+        let parentName = Self.name(of: parentLabels)
         return IETF.RFC.`1035`.Domain(__unchecked: (), rawValue: parentName, labels: parentLabels)
     }
 
     public func root() throws(Error) -> IETF.RFC.`1035`.Domain? {
         guard labels.count >= 2 else { return nil }
         let rootLabels = Array(labels.suffix(2))
-        let rootName = rootLabels.map({ $0.description }).joined(separator: ".")
+        let rootName = Self.name(of: rootLabels)
         return IETF.RFC.`1035`.Domain(__unchecked: (), rawValue: rootName, labels: rootLabels)
     }
 }
@@ -198,7 +197,7 @@ extension IETF.RFC.`1035`.Domain {
             throw Error.tooManyLabels
         }
 
-        let name = labels.map({ $0.description }).joined(separator: ".")
+        let name = Self.name(of: labels)
         guard name.count <= Limits.maxLength else {
             throw Error.tooLong(name.count)
         }
@@ -206,9 +205,11 @@ extension IETF.RFC.`1035`.Domain {
         self.init(__unchecked: (), rawValue: name, labels: labels)
     }
 
+    @inlinable
     public init<S: Swift::Sequence>(labels labelStrings: S) throws(Error)
     where S.Element: StringProtocol {
         var validatedLabels: [Label] = []
+        validatedLabels.reserveCapacity(labelStrings.underestimatedCount)
         for labelString in labelStrings {
             do throws(Label.Error) {
                 try validatedLabels.append(Label(labelString))
@@ -220,7 +221,25 @@ extension IETF.RFC.`1035`.Domain {
     }
 
     public static func root(_ sld: String, _ tld: String) throws(Error) -> IETF.RFC.`1035`.Domain {
-        try IETF.RFC.`1035`.Domain(labels: [sld, tld])
+        let labels: [Label]
+        do throws(Label.Error) {
+            labels = [try Label(sld), try Label(tld)]
+        } catch {
+            throw Error.invalidLabel(error)
+        }
+        return try IETF.RFC.`1035`.Domain(labels: labels)
+    }
+
+    static func name(of labels: [Label]) -> String {
+        var name = ""
+        var length = Swift.max(labels.count - 1, 0)
+        for label in labels { length += label.description.utf8.count }
+        name.reserveCapacity(length)
+        for label in labels {
+            if !name.isEmpty { name.append(".") }
+            name.append(label.description)
+        }
+        return name
     }
 
     public static func subdomain(_ components: String...) throws(Error) -> IETF.RFC.`1035`.Domain {

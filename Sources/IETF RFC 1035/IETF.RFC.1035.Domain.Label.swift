@@ -52,11 +52,24 @@ extension IETF.RFC.`1035`.Domain.Label: CustomStringConvertible {
 
 extension IETF.RFC.`1035`.Domain.Label {
 
+    @inlinable
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
+        try self.init(text: String(string))
+    }
+
+    @usableFromInline
+    init(text: String) throws(Error) {
+        try Self.validate(text.utf8.lazy.map(Byte.init(bitPattern:)))
+        self.init(__unchecked: (), rawValue: text)
     }
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
+    where Bytes.Element == Byte {
+        try Self.validate(bytes)
+        self.init(__unchecked: (), rawValue: String(decoding: bytes, as: UTF8.self))
+    }
+
+    static func validate<Bytes: Swift::Collection>(_ bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
         guard let firstByte = bytes.first else {
             throw Error.empty
@@ -144,7 +157,5 @@ extension IETF.RFC.`1035`.Domain.Label {
                 reason: "Must end with a letter or digit"
             )
         }
-
-        self.init(__unchecked: (), rawValue: String(decoding: bytes, as: UTF8.self))
     }
 }

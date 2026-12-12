@@ -8,7 +8,10 @@
             _ value: Self,
             into buffer: inout Buffer
         ) where Buffer.Element == Byte {
-            buffer.append(contentsOf: value.octets)
+            buffer.append(value.first)
+            buffer.append(value.second)
+            buffer.append(value.third)
+            buffer.append(value.fourth)
         }
     }
 #endif
