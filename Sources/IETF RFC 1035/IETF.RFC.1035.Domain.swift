@@ -232,7 +232,7 @@ extension IETF.RFC.`1035`.Domain {
 
     static func name(of labels: [Label]) -> String {
         var name = ""
-        var length = Swift.max(labels.count - 1, 0)
+        var length = labels.dropFirst().count
         for label in labels { length += label.description.utf8.count }
         name.reserveCapacity(length)
         for label in labels {
