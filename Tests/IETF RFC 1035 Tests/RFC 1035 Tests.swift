@@ -160,23 +160,25 @@ extension `RFC 1035 Tests` {
     }
 }
 
-@Suite
-struct `RFC 1035 names compare without case` {
-    @Test
-    func `labels and domains that differ only in case are one`() throws {
-        let labels: Set<IETF.RFC.`1035`.Domain.Label> = [try .init("Example"), try .init("example")]
-        #expect(labels.count == 1)
-        #expect("EXAMPLE" == (try IETF.RFC.`1035`.Domain.Label("example")))
+extension `RFC 1035 Tests` {
+    @Suite
+    struct `RFC 1035 names compare without case` {
+        @Test
+        func `labels and domains that differ only in case are one`() throws {
+            let labels: Set<IETF.RFC.`1035`.Domain.Label> = [try .init("Example"), try .init("example")]
+            #expect(labels.count == 1)
+            #expect("EXAMPLE" == (try IETF.RFC.`1035`.Domain.Label("example")))
 
-        let domains: Set<IETF.RFC.`1035`.Domain> = [try .init("Example.COM"), try .init("example.com")]
-        #expect(domains.count == 1)
-    }
+            let domains: Set<IETF.RFC.`1035`.Domain> = [try .init("Example.COM"), try .init("example.com")]
+            #expect(domains.count == 1)
+        }
 
-    @Test
-    func `an opcode names itself as RFC 1035 does`() {
-        #expect(IETF.RFC.`1035`.Message.Header.Opcode.query.description == "QUERY")
-        #expect(IETF.RFC.`1035`.Message.Header.Opcode.inverseQuery.description == "IQUERY")
-        #expect(IETF.RFC.`1035`.Message.Header.Opcode.status.description == "STATUS")
-        #expect(IETF.RFC.`1035`.Message.Header.Opcode(rawValue: 9).description == "OPCODE9")
+        @Test
+        func `an opcode names itself as RFC 1035 does`() {
+            #expect(IETF.RFC.`1035`.Message.Header.Opcode.query.description == "QUERY")
+            #expect(IETF.RFC.`1035`.Message.Header.Opcode.inverseQuery.description == "IQUERY")
+            #expect(IETF.RFC.`1035`.Message.Header.Opcode.status.description == "STATUS")
+            #expect(IETF.RFC.`1035`.Message.Header.Opcode(rawValue: 9).description == "OPCODE9")
+        }
     }
 }
