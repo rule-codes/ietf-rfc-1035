@@ -14,3 +14,5 @@ extension IETF.RFC.`1035`.ResourceRecord.A.Error: CustomStringConvertible {
         }
     }
 }
+
+extension IETF.RFC.`1035`.ResourceRecord.A.Error: Swift.Hashable {}

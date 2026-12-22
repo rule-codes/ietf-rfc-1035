@@ -29,3 +29,5 @@ extension IETF.RFC.`1035`.Domain.Error: CustomStringConvertible {
         }
     }
 }
+
+extension IETF.RFC.`1035`.Domain.Error: Swift.Hashable {}

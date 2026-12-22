@@ -42,7 +42,7 @@ extension IETF.RFC.`1035`.Domain.Label {
     }
 
     func forEachOctet(_ body: (Byte) -> Void) {
-        var rest = rawValue.utf8[...]
+        var rest = rawValue.utf8[rawValue.utf8.startIndex...]
         while let scalar = rest.popFirst() {
             guard scalar == 0x5C, let next = rest.first else {
                 body(Byte(bitPattern: scalar))

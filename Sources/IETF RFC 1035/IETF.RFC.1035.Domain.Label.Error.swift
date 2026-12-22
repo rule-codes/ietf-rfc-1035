@@ -42,3 +42,5 @@ extension IETF.RFC.`1035`.Domain.Label.Error: CustomStringConvertible {
         }
     }
 }
+
+extension IETF.RFC.`1035`.Domain.Label.Error: Swift.Hashable {}
