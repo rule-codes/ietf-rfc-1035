@@ -35,36 +35,28 @@ extension IETF.RFC.`1035`.Domain.Label {
     }
 
     public var octets: [Byte] {
-        let scalars = Array(rawValue.utf8)
         var octets: [Byte] = []
-        octets.reserveCapacity(scalars.count)
-        var index = 0
-        while index < scalars.count {
-            let scalar = scalars[index]
-            guard scalar == 0x5C, index + 1 < scalars.count else {
-                octets.append(Byte(bitPattern: scalar))
-                index += 1
+        octets.reserveCapacity(rawValue.utf8.count)
+        forEachOctet { octets.append($0) }
+        return octets
+    }
+
+    func forEachOctet(_ body: (Byte) -> Void) {
+        var rest = rawValue.utf8[...]
+        while let scalar = rest.popFirst() {
+            guard scalar == 0x5C, let next = rest.first else {
+                body(Byte(bitPattern: scalar))
                 continue
             }
-            let next = scalars[index + 1]
-            if index + 3 < scalars.count,
-                (0x30...0x39).contains(next),
-                (0x30...0x39).contains(scalars[index + 2]),
-                (0x30...0x39).contains(scalars[index + 3])
-            {
-
-                let value =
-                    UInt16(next - 0x30) * 100
-                    + UInt16(scalars[index + 2] - 0x30) * 10
-                    + UInt16(scalars[index + 3] - 0x30)
-                octets.append(Byte(bitPattern: UInt8(truncatingIfNeeded: value)))
-                index += 4
+            let digits = rest.prefix(3)
+            if digits.count == 3, digits.allSatisfy({ (0x30...0x39).contains($0) }) {
+                let value = digits.reduce(UInt16(0)) { $0 * 10 + UInt16($1 - 0x30) }
+                body(Byte(bitPattern: UInt8(truncatingIfNeeded: value)))
+                rest.removeFirst(3)
             } else {
-
-                octets.append(Byte(bitPattern: next))
-                index += 2
+                body(Byte(bitPattern: next))
+                rest.removeFirst()
             }
         }
-        return octets
     }
 }

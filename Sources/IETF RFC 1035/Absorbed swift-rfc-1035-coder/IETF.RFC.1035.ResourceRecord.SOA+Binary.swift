@@ -10,11 +10,11 @@
         ) where Buffer.Element == Byte {
             IETF.RFC.`1035`.Wire.appendName(value.mname, into: &buffer)
             IETF.RFC.`1035`.Wire.appendName(value.rname, into: &buffer)
-            buffer.append(contentsOf: value.serial.bytes(endianness: .big))
-            buffer.append(contentsOf: value.refresh.bytes(endianness: .big))
-            buffer.append(contentsOf: value.retry.bytes(endianness: .big))
-            buffer.append(contentsOf: value.expire.bytes(endianness: .big))
-            buffer.append(contentsOf: value.minimum.bytes(endianness: .big))
+            value.serial.bytes(into: &buffer, endianness: .big)
+            value.refresh.bytes(into: &buffer, endianness: .big)
+            value.retry.bytes(into: &buffer, endianness: .big)
+            value.expire.bytes(into: &buffer, endianness: .big)
+            value.minimum.bytes(into: &buffer, endianness: .big)
         }
     }
 #endif

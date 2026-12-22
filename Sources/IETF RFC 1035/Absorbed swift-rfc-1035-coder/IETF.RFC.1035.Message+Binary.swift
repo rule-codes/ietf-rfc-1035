@@ -8,12 +8,12 @@
             _ value: Self,
             into buffer: inout Buffer
         ) where Buffer.Element == Byte {
-            buffer.append(contentsOf: value.header.id.bytes(endianness: .big))
-            buffer.append(contentsOf: value.header.flags.bytes(endianness: .big))
-            buffer.append(contentsOf: UInt16(value.questions.count).bytes(endianness: .big))
-            buffer.append(contentsOf: UInt16(value.answers.count).bytes(endianness: .big))
-            buffer.append(contentsOf: UInt16(value.authority.count).bytes(endianness: .big))
-            buffer.append(contentsOf: UInt16(value.additional.count).bytes(endianness: .big))
+            value.header.id.bytes(into: &buffer, endianness: .big)
+            value.header.flags.bytes(into: &buffer, endianness: .big)
+            UInt16(value.questions.count).bytes(into: &buffer, endianness: .big)
+            UInt16(value.answers.count).bytes(into: &buffer, endianness: .big)
+            UInt16(value.authority.count).bytes(into: &buffer, endianness: .big)
+            UInt16(value.additional.count).bytes(into: &buffer, endianness: .big)
 
             for question in value.questions {
                 IETF.RFC.`1035`.Question.serialize(question, into: &buffer)

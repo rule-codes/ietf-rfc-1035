@@ -1,4 +1,4 @@
-import ASCII
+public import ASCII
 public import Byte
 
 extension IETF.RFC.`1035`.Domain {
@@ -7,6 +7,7 @@ extension IETF.RFC.`1035`.Domain {
 
         public let rawValue: String
 
+        @usableFromInline
         init(
             __unchecked _: Void,
             rawValue: String
@@ -63,12 +64,14 @@ extension IETF.RFC.`1035`.Domain.Label {
         self.init(__unchecked: (), rawValue: text)
     }
 
+    @inlinable
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
         try Self.validate(bytes)
         self.init(__unchecked: (), rawValue: String(decoding: bytes, as: UTF8.self))
     }
 
+    @inlinable
     static func validate<Bytes: Swift::Collection>(_ bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
         guard let firstByte = bytes.first else {

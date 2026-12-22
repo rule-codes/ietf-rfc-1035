@@ -24,11 +24,41 @@
         }
 
         @Test
-        func `IETF.RFC.1035.Domain.addingSubdomain(_:) keeps one array of labels`() throws {
+        func `IETF.RFC.1035.Domain.addingSubdomain(_: [String]) keeps one array of labels`() throws {
             let domain = try IETF.RFC.`1035`.Domain("example.com")
-            Self.record("IETF.RFC.`1035`.Domain.addingSubdomain(_:)", expected: 1) {
+            let components = ["www"]
+            Self.record("IETF.RFC.`1035`.Domain.addingSubdomain(_: [String])", expected: 1) {
                 Benchmark.consume(
-                    Result { () throws(IETF.RFC.`1035`.Domain.Error) in try domain.addingSubdomain(["www"]) }
+                    Result { () throws(IETF.RFC.`1035`.Domain.Error) in try domain.addingSubdomain(components) }
+                )
+            }
+        }
+
+        @Test
+        func `IETF.RFC.1035.Domain.addingSubdomain(_: String) keeps one array of labels`() throws {
+            let domain = try IETF.RFC.`1035`.Domain("example.com")
+            Self.record("IETF.RFC.`1035`.Domain.addingSubdomain(_: String)", expected: 1) {
+                Benchmark.consume(
+                    Result { () throws(IETF.RFC.`1035`.Domain.Error) in try domain.addingSubdomain("www") }
+                )
+            }
+        }
+
+        @Test
+        func `IETF.RFC.1035.Domain.init(labels: S) keeps one array of labels`() {
+            let names: [Substring] = ["example", "com"]
+            Self.record("IETF.RFC.`1035`.Domain.init(labels: S)", expected: 1) {
+                Benchmark.consume(
+                    Result { () throws(IETF.RFC.`1035`.Domain.Error) in try IETF.RFC.`1035`.Domain(labels: names) }
+                )
+            }
+        }
+
+        @Test
+        func `IETF.RFC.1035.Domain.subdomain(_:) keeps one array of labels`() {
+            Self.record("IETF.RFC.`1035`.Domain.subdomain(_:)", expected: 1) {
+                Benchmark.consume(
+                    Result { () throws(IETF.RFC.`1035`.Domain.Error) in try IETF.RFC.`1035`.Domain.subdomain("com", "example") }
                 )
             }
         }

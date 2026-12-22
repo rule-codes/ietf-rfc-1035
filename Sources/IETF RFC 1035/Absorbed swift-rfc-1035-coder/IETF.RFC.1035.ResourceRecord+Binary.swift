@@ -11,11 +11,10 @@
             IETF.RFC.`1035`.Wire.appendName(value.name, into: &buffer)
             value.type.serialize(into: &buffer)
             value.`class`.serialize(into: &buffer)
-            buffer.append(contentsOf: value.ttl.bytes(endianness: .big))
+            value.ttl.bytes(into: &buffer, endianness: .big)
 
-            let rdata = value.data.bytes
-            buffer.append(contentsOf: UInt16(rdata.count).bytes(endianness: .big))
-            buffer.append(contentsOf: rdata)
+            UInt16(value.data.encodedLength).bytes(into: &buffer, endianness: .big)
+            IETF.RFC.`1035`.ResourceRecord.Data.serialize(value.data, into: &buffer)
         }
     }
 #endif

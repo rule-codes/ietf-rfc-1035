@@ -1,4 +1,4 @@
-import ASCII
+public import ASCII
 public import Byte
 
 extension IETF.RFC.`1035` {
@@ -9,6 +9,7 @@ extension IETF.RFC.`1035` {
 
         public let labels: [IETF.RFC.`1035`.Domain.Label]
 
+        @usableFromInline
         init(
             __unchecked _: Void,
             rawValue: String,
@@ -56,6 +57,7 @@ extension IETF.RFC.`1035`.Domain {
         try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
     }
 
+    @inlinable
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
 

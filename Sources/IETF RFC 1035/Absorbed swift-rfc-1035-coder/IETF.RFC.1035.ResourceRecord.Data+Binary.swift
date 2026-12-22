@@ -16,7 +16,7 @@
                 IETF.RFC.`1035`.Wire.appendName(name, into: &buffer)
 
             case .mx(let preference, let exchange):
-                buffer.append(contentsOf: preference.bytes(endianness: .big))
+                preference.bytes(into: &buffer, endianness: .big)
                 IETF.RFC.`1035`.Wire.appendName(exchange, into: &buffer)
 
             case .txt(let strings):
@@ -29,6 +29,30 @@
 
             case .opaque(let bytes):
                 buffer.append(contentsOf: bytes)
+            }
+        }
+
+        var encodedLength: Int {
+            switch self {
+            case .a:
+                return 4
+
+            case .ns(let name), .cname(let name), .ptr(let name):
+                return IETF.RFC.`1035`.Wire.nameLength(name)
+
+            case .mx(_, let exchange):
+                return 2 + IETF.RFC.`1035`.Wire.nameLength(exchange)
+
+            case .txt(let strings):
+                return strings.reduce(0) { $0 + 1 + $1.bytes.count }
+
+            case .soa(let soa):
+                return IETF.RFC.`1035`.Wire.nameLength(soa.mname)
+                    + IETF.RFC.`1035`.Wire.nameLength(soa.rname)
+                    + 20
+
+            case .opaque(let bytes):
+                return bytes.count
             }
         }
     }

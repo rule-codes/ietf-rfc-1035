@@ -8,7 +8,7 @@
             into buffer: inout Buffer
         ) where Buffer.Element == Byte {
             let raw = rawValue
-            buffer.append(contentsOf: raw.bytes(endianness: .big))
+            raw.bytes(into: &buffer, endianness: .big)
         }
     }
 #endif
