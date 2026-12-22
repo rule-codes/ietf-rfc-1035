@@ -53,12 +53,29 @@ extension IETF.RFC.`1035`.Domain: CustomStringConvertible {
 
 extension IETF.RFC.`1035`.Domain {
 
+    @inlinable
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
+        let utf8 = string.utf8
+        let labels = try Self.labels(of: utf8.lazy.map(Byte.init(bitPattern:))) { range throws(Label.Error) in
+            try Label(text: String(decoding: utf8[range], as: UTF8.self))
+        }
+        self.init(__unchecked: (), rawValue: String(string), labels: labels)
     }
 
     @inlinable
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
+    where Bytes.Element == Byte {
+        let labels = try Self.labels(of: bytes) { range throws(Label.Error) in
+            try Label(ascii: bytes[range])
+        }
+        self.init(__unchecked: (), rawValue: String(decoding: bytes, as: UTF8.self), labels: labels)
+    }
+
+    @inlinable
+    static func labels<Bytes: Swift::Collection>(
+        of bytes: Bytes,
+        label: (Range<Bytes.Index>) throws(Label.Error) -> Label
+    ) throws(Error) -> [Label]
     where Bytes.Element == Byte {
 
         guard !bytes.isEmpty else {
@@ -69,7 +86,7 @@ extension IETF.RFC.`1035`.Domain {
             throw Error.tooLong(bytes.count)
         }
 
-        var labels: [IETF.RFC.`1035`.Domain.Label] = []
+        var labels: [Label] = []
         var currentStart = bytes.startIndex
         var currentIndex = bytes.startIndex
 
@@ -78,9 +95,8 @@ extension IETF.RFC.`1035`.Domain {
             if bytes[currentIndex] == ASCII.Code.period.byte {
 
                 if currentStart < currentIndex {
-                    let labelBytes = bytes[currentStart..<currentIndex]
                     do throws(Label.Error) {
-                        try labels.append(IETF.RFC.`1035`.Domain.Label(ascii: labelBytes))
+                        try labels.append(label(currentStart..<currentIndex))
                     } catch {
                         throw Error.invalidLabel(error)
                     }
@@ -91,9 +107,8 @@ extension IETF.RFC.`1035`.Domain {
         }
 
         if currentStart < bytes.endIndex {
-            let labelBytes = bytes[currentStart...]
             do throws(Label.Error) {
-                try labels.append(IETF.RFC.`1035`.Domain.Label(ascii: labelBytes))
+                try labels.append(label(currentStart..<bytes.endIndex))
             } catch {
                 throw Error.invalidLabel(error)
             }
@@ -107,12 +122,7 @@ extension IETF.RFC.`1035`.Domain {
             throw Error.tooManyLabels
         }
 
-        let rawValue = String(decoding: bytes, as: UTF8.self)
-        self.init(
-            __unchecked: (),
-            rawValue: rawValue,
-            labels: labels
-        )
+        return labels
     }
 }
 
