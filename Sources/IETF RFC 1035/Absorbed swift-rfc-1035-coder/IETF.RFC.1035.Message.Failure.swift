@@ -65,4 +65,6 @@
             }
         }
     }
+
+    extension IETF.RFC.`1035`.Message.Failure: Swift.Hashable {}
 #endif
