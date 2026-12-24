@@ -87,20 +87,28 @@ extension IETF.RFC.`1035`.Domain {
         }
 
         var labels: [Label] = []
-        labels.reserveCapacity(bytes.count { $0 == ASCII.Code.period.byte } + 1)
         var currentStart = bytes.startIndex
         var currentIndex = bytes.startIndex
+
+        func append(_ range: Range<Bytes.Index>) throws(Error) {
+            let parsed: Label
+            do throws(Label.Error) {
+                parsed = try label(range)
+            } catch {
+                throw Error.invalidLabel(error)
+            }
+            if labels.isEmpty {
+                labels.reserveCapacity(bytes.count { $0 == ASCII.Code.period.byte } + 1)
+            }
+            labels.append(parsed)
+        }
 
         while currentIndex < bytes.endIndex {
 
             if bytes[currentIndex] == ASCII.Code.period.byte {
 
                 if currentStart < currentIndex {
-                    do throws(Label.Error) {
-                        try labels.append(label(currentStart..<currentIndex))
-                    } catch {
-                        throw Error.invalidLabel(error)
-                    }
+                    try append(currentStart..<currentIndex)
                 }
                 currentStart = bytes.index(after: currentIndex)
             }
@@ -108,11 +116,7 @@ extension IETF.RFC.`1035`.Domain {
         }
 
         if currentStart < bytes.endIndex {
-            do throws(Label.Error) {
-                try labels.append(label(currentStart..<bytes.endIndex))
-            } catch {
-                throw Error.invalidLabel(error)
-            }
+            try append(currentStart..<bytes.endIndex)
         }
 
         guard !labels.isEmpty else {
