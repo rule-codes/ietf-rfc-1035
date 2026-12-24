@@ -59,6 +59,7 @@ let package = Package(
             ]
         ),
         .package(url: "https://github.com/rule-codes/serializer", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
@@ -72,6 +73,7 @@ let package = Package(
                 .product(name: "Cursor", package: "cursor"),
                 .product(name: "Parser", package: "parser"),
                 .product(name: "Serializer", package: "serializer"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(
