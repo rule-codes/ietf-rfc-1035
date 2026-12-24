@@ -38,7 +38,10 @@ let package = Package(
         .package(
             url: "https://github.com/rule-codes/binary",
             branch: "main",
-            traits: [.trait(name: "Serializer", condition: .when(traits: ["Coder"]))]
+            traits: [
+                .trait(name: "Byte", condition: .when(traits: ["Coder"])),
+                .trait(name: "Serializer", condition: .when(traits: ["Coder"])),
+            ]
         ),
         .package(url: "https://github.com/rule-codes/coder", branch: "main"),
         .package(url: "https://github.com/rule-codes/cursor", branch: "main"),
