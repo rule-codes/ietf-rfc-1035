@@ -2,6 +2,7 @@ public import Byte
 
 extension IETF.RFC.`1035`.Domain.Label {
 
+    @inlinable
     public init(octets: some Swift::Collection<Byte>) throws(Error) {
         guard !octets.isEmpty else {
             throw Error.empty

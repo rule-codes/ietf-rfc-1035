@@ -87,6 +87,7 @@ extension IETF.RFC.`1035`.Domain {
         }
 
         var labels: [Label] = []
+        labels.reserveCapacity(bytes.count { $0 == ASCII.Code.period.byte } + 1)
         var currentStart = bytes.startIndex
         var currentIndex = bytes.startIndex
 

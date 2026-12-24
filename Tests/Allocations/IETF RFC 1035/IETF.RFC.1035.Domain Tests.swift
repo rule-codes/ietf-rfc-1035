@@ -62,5 +62,25 @@
                 )
             }
         }
+
+        @Test
+        func `IETF.RFC.1035.Domain.init(_:) keeps one array of labels`() {
+            let name = "example.com"
+            Self.record("IETF.RFC.`1035`.Domain.init(_:)", expected: 1) {
+                Benchmark.consume(
+                    Result { () throws(IETF.RFC.`1035`.Domain.Error) in try IETF.RFC.`1035`.Domain(name) }
+                )
+            }
+        }
+
+        @Test
+        func `IETF.RFC.1035.CharacterString.init(_:) keeps one array of bytes`() {
+            let text = "example"
+            Self.record("IETF.RFC.`1035`.CharacterString.init(_:)", expected: 1) {
+                Benchmark.consume(
+                    Result { () throws(IETF.RFC.`1035`.CharacterString.Error) in try IETF.RFC.`1035`.CharacterString(text) }
+                )
+            }
+        }
     }
 #endif
