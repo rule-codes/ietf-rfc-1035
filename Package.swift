@@ -26,6 +26,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/ascii",
             branch: "main",
@@ -73,6 +74,10 @@ let package = Package(
                     condition: .when(traits: ["Coder"])
                 ),
                 .product(name: "Byte", package: "byte"),
+                .product(
+                    name: "Standard Library Extensions",
+                    package: "standard-library-extensions"
+                ),
                 .product(name: "Binary", package: "binary", condition: .when(traits: ["Coder"])),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["Coder"])),
                 .product(name: "Cursor", package: "cursor", condition: .when(traits: ["Coder"])),

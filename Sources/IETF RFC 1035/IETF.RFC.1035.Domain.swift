@@ -1,5 +1,6 @@
 public import ASCII
 public import Byte
+import Standard_Library_Extensions
 
 extension IETF.RFC.`1035` {
 
@@ -159,7 +160,7 @@ extension IETF.RFC.`1035`.Domain {
             }
         }
         allLabels.append(contentsOf: labels)
-        let newName = Self.name(of: allLabels)
+        let newName = allLabels.joined(separator: ".")
         guard newName.count <= Limits.maxLength else {
             throw Error.tooLong(newName.count)
         }
@@ -174,14 +175,14 @@ extension IETF.RFC.`1035`.Domain {
     public func parent() throws(Error) -> IETF.RFC.`1035`.Domain? {
         guard labels.count > 1 else { return nil }
         let parentLabels = Array(labels.dropFirst())
-        let parentName = Self.name(of: parentLabels)
+        let parentName = parentLabels.joined(separator: ".")
         return IETF.RFC.`1035`.Domain(__unchecked: (), rawValue: parentName, labels: parentLabels)
     }
 
     public func root() throws(Error) -> IETF.RFC.`1035`.Domain? {
         guard labels.count >= 2 else { return nil }
         let rootLabels = Array(labels.suffix(2))
-        let rootName = Self.name(of: rootLabels)
+        let rootName = rootLabels.joined(separator: ".")
         return IETF.RFC.`1035`.Domain(__unchecked: (), rawValue: rootName, labels: rootLabels)
     }
 }
@@ -206,7 +207,7 @@ extension IETF.RFC.`1035`.Domain {
             throw Error.tooManyLabels
         }
 
-        let name = Self.name(of: labels)
+        let name = labels.joined(separator: ".")
         guard name.count <= Limits.maxLength else {
             throw Error.tooLong(name.count)
         }
@@ -237,18 +238,6 @@ extension IETF.RFC.`1035`.Domain {
             throw Error.invalidLabel(error)
         }
         return try IETF.RFC.`1035`.Domain(labels: labels)
-    }
-
-    static func name(of labels: [Label]) -> String {
-        var name = ""
-        var length = labels.dropFirst().count
-        for label in labels { length &+= label.description.utf8.count }
-        name.reserveCapacity(length)
-        for label in labels {
-            if !name.isEmpty { name.append(".") }
-            name.append(label.description)
-        }
-        return name
     }
 
     public static func subdomain(_ components: String...) throws(Error) -> IETF.RFC.`1035`.Domain {
