@@ -53,7 +53,7 @@
         @Test
         func `IETF.RFC.1035.ResourceRecord.serialize(_:into:) allocates nothing`() throws {
             let name = try IETF.RFC.`1035`.Domain("www.example.com")
-            let value = IETF.RFC.`1035`.ResourceRecord(name: name, type: .cname, class: .internet, ttl: 60, data: .cname(name))
+            let value = try IETF.RFC.`1035`.ResourceRecord(name: name, type: .cname, class: .internet, ttl: 60, data: .cname(name))
             var buffer: [Byte] = []
             buffer.reserveCapacity(4096)
             Self.record("IETF.RFC.`1035`.ResourceRecord.serialize(_:into:)", expected: 0) {
@@ -79,8 +79,8 @@
         @Test
         func `IETF.RFC.1035.Message.serialize(_:into:) allocates nothing`() throws {
             let name = try IETF.RFC.`1035`.Domain("www.example.com")
-            let answer = IETF.RFC.`1035`.ResourceRecord(name: name, type: .cname, class: .internet, ttl: 60, data: .cname(name))
-            let value = IETF.RFC.`1035`.Message(
+            let answer = try IETF.RFC.`1035`.ResourceRecord(name: name, type: .cname, class: .internet, ttl: 60, data: .cname(name))
+            let value = try IETF.RFC.`1035`.Message(
                 header: IETF.RFC.`1035`.Message.Header(id: 1, kind: .response),
                 questions: [IETF.RFC.`1035`.Question(name: name, type: .a)],
                 answers: [answer]

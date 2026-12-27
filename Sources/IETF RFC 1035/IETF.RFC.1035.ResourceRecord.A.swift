@@ -37,7 +37,7 @@ extension IETF.RFC.`1035`.ResourceRecord.A {
     }
 
     public init(octets: [Byte]) throws(Error) {
-        guard octets.count == Self.octetCount else {
+        guard octets.count == 4 else {
             throw .invalidOctetCount(octets.count)
         }
         self.init(__unchecked: (), octets[0], octets[1], octets[2], octets[3])

@@ -15,11 +15,7 @@
 
             case nameTooLong
 
-            case invalidLabel(IETF.RFC.`1035`.Domain.Label.Error)
-
             case invalidDomain(IETF.RFC.`1035`.Domain.Error)
-
-            case invalidCharacterString(IETF.RFC.`1035`.CharacterString.Error)
 
             case rdataLengthMismatch
 
@@ -48,14 +44,8 @@
             case .nameTooLong:
                 return "Assembled domain name exceeded 255 octets"
 
-            case .invalidLabel(let error):
-                return "Invalid domain name label on the wire: \(error)"
-
             case .invalidDomain(let error):
                 return "Invalid domain name on the wire: \(error)"
-
-            case .invalidCharacterString(let error):
-                return "Invalid character-string on the wire: \(error)"
 
             case .rdataLengthMismatch:
                 return "Decoded RDATA length did not match RDLENGTH"

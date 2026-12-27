@@ -74,91 +74,41 @@ extension IETF.RFC.`1035`.Domain.Label {
     @inlinable
     static func validate<Bytes: Swift::Collection>(_ bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        guard let firstByte = bytes.first else {
+        guard let first = bytes.first else {
             throw Error.empty
         }
 
-        var count = 0
-        var lastByte = firstByte
-
+        var last = first
         for byte in bytes {
-            count += 1
-            lastByte = byte
-
-            let code: ASCII.Code
-            do throws(ASCII.Code.Error) {
-                code = try ASCII.Code(byte)
-            } catch {
-                let string = String(decoding: bytes, as: UTF8.self)
+            guard isPermitted(byte) else {
                 throw Error.invalidCharacters(
-                    string,
+                    String(decoding: bytes, as: UTF8.self),
                     byte: byte,
                     reason: "Only letters, digits, and hyphens allowed"
                 )
             }
-            let validInterior = code.isLetter || code.isDigit || code == ASCII.Code.hyphen
-            guard validInterior else {
-                let string = String(decoding: bytes, as: UTF8.self)
-                throw Error.invalidCharacters(
-                    string,
-                    byte: byte,
-                    reason: "Only letters, digits, and hyphens allowed"
-                )
-            }
+            last = byte
         }
 
+        let count = bytes.count
         guard count <= IETF.RFC.`1035`.Domain.Limits.maxLabelLength else {
-            let string = String(decoding: bytes, as: UTF8.self)
-            throw Error.tooLong(count, label: string)
+            throw Error.tooLong(count, label: String(decoding: bytes, as: UTF8.self))
         }
+        guard first != ASCII.Code.hyphen.byte else {
+            throw Error.startsWithHyphen(String(decoding: bytes, as: UTF8.self))
+        }
+        guard ASCII.Classification.isLetter(first.bitPattern) else {
+            throw Error.startsWithDigit(String(decoding: bytes, as: UTF8.self))
+        }
+        guard last != ASCII.Code.hyphen.byte else {
+            throw Error.endsWithHyphen(String(decoding: bytes, as: UTF8.self))
+        }
+    }
 
-        let firstCode: ASCII.Code
-        do throws(ASCII.Code.Error) {
-            firstCode = try ASCII.Code(firstByte)
-        } catch {
-            let string = String(decoding: bytes, as: UTF8.self)
-            throw Error.invalidCharacters(
-                string,
-                byte: firstByte,
-                reason: "Must start with a letter"
-            )
-        }
-        guard firstCode.isLetter else {
-            let string = String(decoding: bytes, as: UTF8.self)
-            if firstCode == ASCII.Code.hyphen {
-                throw Error.startsWithHyphen(string)
-            } else if firstCode.isDigit {
-                throw Error.startsWithDigit(string)
-            } else {
-                throw Error.invalidCharacters(
-                    string,
-                    byte: firstByte,
-                    reason: "Must start with a letter"
-                )
-            }
-        }
-
-        let lastCode: ASCII.Code
-        do throws(ASCII.Code.Error) {
-            lastCode = try ASCII.Code(lastByte)
-        } catch {
-            let string = String(decoding: bytes, as: UTF8.self)
-            throw Error.invalidCharacters(
-                string,
-                byte: lastByte,
-                reason: "Must end with a letter or digit"
-            )
-        }
-        guard lastCode.isLetter || lastCode.isDigit else {
-            let string = String(decoding: bytes, as: UTF8.self)
-            if lastCode == ASCII.Code.hyphen {
-                throw Error.endsWithHyphen(string)
-            }
-            throw Error.invalidCharacters(
-                string,
-                byte: lastByte,
-                reason: "Must end with a letter or digit"
-            )
-        }
+    @inlinable
+    static func isPermitted(_ byte: Byte) -> Bool {
+        ASCII.Classification.isLetter(byte.bitPattern)
+            || ASCII.Classification.isDigit(byte.bitPattern)
+            || byte == ASCII.Code.hyphen.byte
     }
 }

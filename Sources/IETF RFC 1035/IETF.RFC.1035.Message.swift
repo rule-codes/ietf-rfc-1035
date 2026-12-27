@@ -1,22 +1,56 @@
-import Product_Macro
-
 extension IETF.RFC.`1035` {
 
-    @Memberwise
     public struct Message: Sendable, Hashable {
 
         public let header: IETF.RFC.`1035`.Message.Header
 
-        @Default([])
         public let questions: [IETF.RFC.`1035`.Question]
 
-        @Default([])
         public let answers: [IETF.RFC.`1035`.ResourceRecord]
 
-        @Default([])
         public let authority: [IETF.RFC.`1035`.ResourceRecord]
 
-        @Default([])
         public let additional: [IETF.RFC.`1035`.ResourceRecord]
+
+        init(
+            __unchecked _: Void,
+            header: IETF.RFC.`1035`.Message.Header,
+            questions: [IETF.RFC.`1035`.Question],
+            answers: [IETF.RFC.`1035`.ResourceRecord],
+            authority: [IETF.RFC.`1035`.ResourceRecord],
+            additional: [IETF.RFC.`1035`.ResourceRecord]
+        ) {
+            self.header = header
+            self.questions = questions
+            self.answers = answers
+            self.authority = authority
+            self.additional = additional
+        }
+    }
+}
+
+extension IETF.RFC.`1035`.Message {
+
+    public static let maxSectionCount = 65535
+
+    public init(
+        header: IETF.RFC.`1035`.Message.Header,
+        questions: [IETF.RFC.`1035`.Question] = [],
+        answers: [IETF.RFC.`1035`.ResourceRecord] = [],
+        authority: [IETF.RFC.`1035`.ResourceRecord] = [],
+        additional: [IETF.RFC.`1035`.ResourceRecord] = []
+    ) throws(Error) {
+        let longest = max(questions.count, answers.count, authority.count, additional.count)
+        guard longest <= Self.maxSectionCount else {
+            throw .sectionTooLong(longest)
+        }
+        self.init(
+            __unchecked: (),
+            header: header,
+            questions: questions,
+            answers: answers,
+            authority: authority,
+            additional: additional
+        )
     }
 }

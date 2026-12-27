@@ -13,7 +13,7 @@
             value.`class`.serialize(into: &buffer)
             value.ttl.bytes(into: &buffer, endianness: .big)
 
-            UInt16(value.data.encodedLength).bytes(into: &buffer, endianness: .big)
+            UInt16(truncatingIfNeeded: value.data.octetCount).bytes(into: &buffer, endianness: .big)
             IETF.RFC.`1035`.ResourceRecord.Data.serialize(value.data, into: &buffer)
         }
     }

@@ -8,6 +8,16 @@ extension IETF.RFC.`1035`.Domain.Label {
             throw Error.empty
         }
 
+        let presentation = Self.presentation(of: octets)
+        guard octets.count <= IETF.RFC.`1035`.Domain.Limits.maxLabelLength else {
+            throw Error.tooLong(octets.count, label: presentation)
+        }
+
+        self.init(__unchecked: (), rawValue: presentation)
+    }
+
+    @inlinable
+    static func presentation(of octets: some Swift::Collection<Byte>) -> String {
         var presentation = ""
         presentation.reserveCapacity(octets.count)
         for octet in octets {
@@ -22,17 +32,12 @@ extension IETF.RFC.`1035`.Domain.Label {
 
             default:
                 presentation.append("\\")
-                let decimal = String(value)
-                presentation.append(String(repeating: "0", count: 3 - decimal.count))
-                presentation.append(decimal)
+                if value < 100 { presentation.append("0") }
+                if value < 10 { presentation.append("0") }
+                presentation.append(String(value))
             }
         }
-
-        guard octets.count <= IETF.RFC.`1035`.Domain.Limits.maxLabelLength else {
-            throw Error.tooLong(octets.count, label: presentation)
-        }
-
-        self.init(__unchecked: (), rawValue: presentation)
+        return presentation
     }
 
     public var octets: [Byte] {
@@ -43,21 +48,33 @@ extension IETF.RFC.`1035`.Domain.Label {
     }
 
     func forEachOctet(_ body: (Byte) -> Void) {
-        var rest = rawValue.utf8[rawValue.utf8.startIndex...]
-        while let scalar = rest.popFirst() {
-            guard scalar == 0x5C, let next = rest.first else {
-                body(Byte(bitPattern: scalar))
-                continue
-            }
-            let digits = rest.prefix(3)
-            if digits.count == 3, digits.allSatisfy({ (0x30...0x39).contains($0) }) {
-                let value = digits.reduce(UInt16(0)) { $0 * 10 + UInt16($1 - 0x30) }
-                body(Byte(bitPattern: UInt8(truncatingIfNeeded: value)))
-                rest.removeFirst(3)
+        var value: UInt8 = 0
+        var digits = 0
+        var isEscaped = false
+        for scalar in rawValue.utf8 {
+            if digits > 0 {
+                value = value &* 10 &+ (scalar &- 0x30)
+                digits &-= 1
+                if digits == 0 { body(Byte(bitPattern: value)) }
+            } else if isEscaped {
+                isEscaped = false
+                if (0x30...0x39).contains(scalar) {
+                    value = scalar &- 0x30
+                    digits = 2
+                } else {
+                    body(Byte(bitPattern: scalar))
+                }
+            } else if scalar == 0x5C {
+                isEscaped = true
             } else {
-                body(Byte(bitPattern: next))
-                rest.removeFirst()
+                body(Byte(bitPattern: scalar))
             }
         }
+    }
+
+    var octetCount: Int {
+        var count = 0
+        forEachOctet { _ in count &+= 1 }
+        return count
     }
 }

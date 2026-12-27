@@ -55,9 +55,11 @@ extension IETF.RFC.`1035`.Domain {
 
     @inlinable
     public init(_ string: some StringProtocol) throws(Error) {
-        let utf8 = string.utf8
-        let labels = try Self.labels(of: utf8.lazy.map(Byte.init(bitPattern:))) { range throws(Label.Error) in
-            try Label(text: String(decoding: utf8[range], as: UTF8.self))
+        let labels = try Self.labels(
+            of: string.utf8,
+            separator: ASCII.Code.period.byte.bitPattern
+        ) { label throws(Label.Error) in
+            try Label(text: String(decoding: label, as: UTF8.self))
         }
         self.init(__unchecked: (), rawValue: String(string), labels: labels)
     }
@@ -65,8 +67,8 @@ extension IETF.RFC.`1035`.Domain {
     @inlinable
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        let labels = try Self.labels(of: bytes) { range throws(Label.Error) in
-            try Label(ascii: bytes[range])
+        let labels = try Self.labels(of: bytes, separator: ASCII.Code.period.byte) { label throws(Label.Error) in
+            try Label(ascii: label)
         }
         self.init(__unchecked: (), rawValue: String(decoding: bytes, as: UTF8.self), labels: labels)
     }
@@ -74,50 +76,40 @@ extension IETF.RFC.`1035`.Domain {
     @inlinable
     static func labels<Bytes: Swift::Collection>(
         of bytes: Bytes,
-        label: (Range<Bytes.Index>) throws(Label.Error) -> Label
+        separator: Bytes.Element,
+        label: (Bytes.SubSequence) throws(Label.Error) -> Label
     ) throws(Error) -> [Label]
-    where Bytes.Element == Byte {
-
+    where Bytes.Element: Equatable {
         guard !bytes.isEmpty else {
             throw Error.empty
         }
 
-        guard bytes.count <= Limits.maxLength else {
-            throw Error.tooLong(bytes.count)
+        let length = bytes.count
+        guard length <= Limits.maxLength else {
+            throw Error.tooLong(length)
         }
 
         var labels: [Label] = []
-        var currentStart = bytes.startIndex
-        var currentIndex = bytes.startIndex
-
-        func append(_ range: Range<Bytes.Index>) throws(Error) {
+        var start = bytes.startIndex
+        func append(_ part: Bytes.SubSequence) throws(Error) {
+            guard !part.isEmpty else { return }
             let parsed: Label
             do throws(Label.Error) {
-                parsed = try label(range)
+                parsed = try label(part)
             } catch {
                 throw Error.invalidLabel(error)
             }
             if labels.isEmpty {
-                labels.reserveCapacity(bytes.count { $0 == ASCII.Code.period.byte } + 1)
+                labels.reserveCapacity(bytes.count { $0 == separator } + 1)
             }
             labels.append(parsed)
         }
 
-        while currentIndex < bytes.endIndex {
-
-            if bytes[currentIndex] == ASCII.Code.period.byte {
-
-                if currentStart < currentIndex {
-                    try append(currentStart..<currentIndex)
-                }
-                currentStart = bytes.index(after: currentIndex)
-            }
-            currentIndex = bytes.index(after: currentIndex)
+        for index in bytes.indices where bytes[index] == separator {
+            try append(bytes[start..<index])
+            start = bytes.index(after: index)
         }
-
-        if currentStart < bytes.endIndex {
-            try append(currentStart..<bytes.endIndex)
-        }
+        try append(bytes[start...])
 
         guard !labels.isEmpty else {
             throw Error.empty
@@ -250,7 +242,7 @@ extension IETF.RFC.`1035`.Domain {
     static func name(of labels: [Label]) -> String {
         var name = ""
         var length = labels.dropFirst().count
-        for label in labels { length += label.description.utf8.count }
+        for label in labels { length &+= label.description.utf8.count }
         name.reserveCapacity(length)
         for label in labels {
             if !name.isEmpty { name.append(".") }

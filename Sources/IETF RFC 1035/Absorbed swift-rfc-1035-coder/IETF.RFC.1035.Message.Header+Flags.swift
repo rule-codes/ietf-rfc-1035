@@ -52,9 +52,9 @@
                 throw .nonzeroReserved
             }
             let kind: Kind = (flags & Self.qrMask) != 0 ? .response : .query
-            let opcode = Opcode(rawValue: UInt8((flags & Self.opcodeMask) >> Self.opcodeShift))
+            let opcode = Opcode(rawValue: UInt8(truncatingIfNeeded: (flags & Self.opcodeMask) >> Self.opcodeShift))
             let options = Options(rawValue: flags & Options.mask)
-            let rcode = Rcode(rawValue: UInt8(flags & Self.rcodeMask))
+            let rcode = Rcode(rawValue: UInt8(truncatingIfNeeded: flags & Self.rcodeMask))
             self.init(id: id, kind: kind, opcode: opcode, rcode: rcode, options: options)
         }
     }

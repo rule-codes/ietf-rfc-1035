@@ -23,8 +23,8 @@ extension `IETF.RFC.1035.Message Tests` {
         }
 
         @Test
-        func `A message defaults to empty sections`() {
-            let message = IETF.RFC.`1035`.Message(header: IETF.RFC.`1035`.Message.Header(id: 1, kind: .response))
+        func `A message defaults to empty sections`() throws {
+            let message = try IETF.RFC.`1035`.Message(header: IETF.RFC.`1035`.Message.Header(id: 1, kind: .response))
             #expect(message.questions.isEmpty)
             #expect(message.answers.isEmpty)
             #expect(message.authority.isEmpty)

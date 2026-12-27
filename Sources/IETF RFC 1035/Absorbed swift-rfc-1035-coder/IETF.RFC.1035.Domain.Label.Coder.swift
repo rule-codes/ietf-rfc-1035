@@ -21,7 +21,7 @@
 
         public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
             let start = input.checkpoint
-            let bytes = input.take { Scan.isPresentationByte($0.bitPattern) }
+            let bytes = input.take { IETF.RFC.`1035`.Domain.Label.isPermitted($0) }
             do throws(Failure) {
                 return try IETF.RFC.`1035`.Domain.Label(ascii: bytes)
             } catch {

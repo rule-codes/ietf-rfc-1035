@@ -30,7 +30,7 @@
         func `example.com A query serializes byte-exactly`() throws {
             let question = IETF.RFC.`1035`.Question(name: try IETF.RFC.`1035`.Domain("example.com"), type: .a)
             let header = IETF.RFC.`1035`.Message.Header(id: 0x2b7d, kind: .query, options: [.recursionDesired])
-            let message = IETF.RFC.`1035`.Message(header: header, questions: [question])
+            let message = try IETF.RFC.`1035`.Message(header: header, questions: [question])
 
             #expect(try IETF.RFC.`1035`.Message.coder.serialize(message) == Hex.bytes(Vectors.queryExampleA))
 
@@ -46,7 +46,7 @@
                 type: IETF.RFC.`1035`.RecordType(rawValue: 28)
             )
             let header = IETF.RFC.`1035`.Message.Header(id: 0x2b7d, kind: .query, options: [.recursionDesired])
-            let message = IETF.RFC.`1035`.Message(header: header, questions: [question])
+            let message = try IETF.RFC.`1035`.Message(header: header, questions: [question])
 
             #expect(try IETF.RFC.`1035`.Message.coder.serialize(message) == Hex.bytes(Vectors.queryExampleAAAA))
         }
@@ -55,7 +55,7 @@
         func `www.example.com A query serializes byte-exactly`() throws {
             let question = IETF.RFC.`1035`.Question(name: try IETF.RFC.`1035`.Domain("www.example.com"), type: .a)
             let header = IETF.RFC.`1035`.Message.Header(id: 0x2b7d, kind: .query, options: [.recursionDesired])
-            let message = IETF.RFC.`1035`.Message(header: header, questions: [question])
+            let message = try IETF.RFC.`1035`.Message(header: header, questions: [question])
 
             #expect(try IETF.RFC.`1035`.Message.coder.serialize(message) == Hex.bytes(Vectors.queryWWWExampleA))
 
@@ -147,35 +147,35 @@
         func `every typed RDATA format round-trips through the wire`() throws {
             let owner = try IETF.RFC.`1035`.Domain("example.com")
 
-            let ns = Record(
+            let ns = try Record(
                 name: owner,
                 type: .ns,
                 class: .internet,
                 ttl: 3600,
                 data: .ns(try IETF.RFC.`1035`.Domain("ns1.example.com"))
             )
-            let cname = Record(
+            let cname = try Record(
                 name: try IETF.RFC.`1035`.Domain("www.example.com"),
                 type: .cname,
                 class: .internet,
                 ttl: 300,
                 data: .cname(owner)
             )
-            let ptr = Record(
+            let ptr = try Record(
                 name: owner,
                 type: .ptr,
                 class: .internet,
                 ttl: 60,
                 data: .ptr(try IETF.RFC.`1035`.Domain("host.example.com"))
             )
-            let mx = Record(
+            let mx = try Record(
                 name: owner,
                 type: .mx,
                 class: .internet,
                 ttl: 3600,
                 data: .mx(preference: 10, exchange: try IETF.RFC.`1035`.Domain("mail.example.com"))
             )
-            let txt = Record(
+            let txt = try Record(
                 name: owner,
                 type: .txt,
                 class: .internet,
@@ -184,7 +184,7 @@
                     try IETF.RFC.`1035`.CharacterString("v=spf1 -all"), try IETF.RFC.`1035`.CharacterString("hello"),
                 ])
             )
-            let soa = Record(
+            let soa = try Record(
                 name: owner,
                 type: .soa,
                 class: .internet,
@@ -201,14 +201,14 @@
                     )
                 )
             )
-            let a = Record(
+            let a = try Record(
                 name: owner,
                 type: .a,
                 class: .internet,
                 ttl: 3600,
                 data: .a(IETF.RFC.`1035`.ResourceRecord.A(93, 184, 216, 34))
             )
-            let opaque = Record(
+            let opaque = try Record(
                 name: owner,
                 type: IETF.RFC.`1035`.RecordType(rawValue: 99),
                 class: .internet,
@@ -216,7 +216,7 @@
                 data: .opaque(Hex.bytes("deadbeef"))
             )
 
-            let message = IETF.RFC.`1035`.Message(
+            let message = try IETF.RFC.`1035`.Message(
                 header: IETF.RFC.`1035`.Message.Header(id: 0x1234, kind: .response),
                 answers: [ns, cname, ptr, mx, txt, soa, a, opaque]
             )
@@ -247,14 +247,14 @@
                 try IETF.RFC.`1035`.CharacterString(""),
                 try IETF.RFC.`1035`.CharacterString("third chunk"),
             ]
-            let record = Record(
+            let record = try Record(
                 name: owner,
                 type: .txt,
                 class: .internet,
                 ttl: 3600,
                 data: .txt(strings)
             )
-            let message = IETF.RFC.`1035`.Message(
+            let message = try IETF.RFC.`1035`.Message(
                 header: IETF.RFC.`1035`.Message.Header(id: 1, kind: .response),
                 answers: [record]
             )
@@ -394,6 +394,42 @@
         @Test
         func `decodes the root name`() throws {
             #expect(try names(["00"]) == [IETF.RFC.`1035`.Domain.root])
+        }
+
+        @Test
+        func `reads a name of 255 octets of labels and refuses one more`() throws {
+            let label = "3f" + String(repeating: "61", count: 63)
+            let three = String(repeating: label, count: 3)
+            let read = try names([three + "3e" + String(repeating: "61", count: 62) + "00"])
+            #expect(read.first?.name.utf8.count == 254)
+            #expect(throws: IETF.RFC.`1035`.Message.Failure.nameTooLong) { try names([three + label + "00"]) }
+        }
+
+        @Test
+        func `refuses a name whose text form is too long`() {
+            let label = "3f" + String(repeating: "ff", count: 63)
+            #expect(throws: IETF.RFC.`1035`.Message.Failure.invalidDomain(.tooLong(505))) {
+                try names([label + label + "00"])
+            }
+        }
+
+        @Test
+        func `reads on after the first pointer of a name`() throws {
+            let read = try names(["03666f6f00", "03626172c00c", "0161c015", "0162c00c"])
+            #expect(read.map(\.name) == ["foo", "bar.foo", "a.bar.foo", "b.foo"])
+        }
+
+        @Test
+        func `reads a pointer past the first 255 octets`() throws {
+            let filler = [String](repeating: "3f" + String(repeating: "61", count: 63) + "00", count: 4)
+            let read = try names(filler + ["03666f6f00", "c120"])
+            #expect(read.last?.name == "foo")
+        }
+
+        @Test
+        func `refuses a pointer cut short`() {
+            var input = Hex.bytes("000000000001000000000000" + "c0")[...]
+            #expect(throws: IETF.RFC.`1035`.Message.Failure.truncated) { try IETF.RFC.`1035`.Message.coder.parse(&input) }
         }
 
         @Test

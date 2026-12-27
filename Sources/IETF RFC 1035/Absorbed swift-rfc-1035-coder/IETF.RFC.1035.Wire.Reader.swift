@@ -5,59 +5,40 @@
     extension IETF.RFC.`1035`.Wire {
 
         struct Reader {
-
             let bytes: [Byte]
 
-            private(set) var index: Int
+            var rest: ArraySlice<Byte>
 
             init(_ bytes: [Byte]) {
                 self.bytes = bytes
-                self.index = 0
+                self.rest = bytes[...]
             }
         }
     }
 
     extension IETF.RFC.`1035`.Wire.Reader {
 
-        var isAtEnd: Bool { index >= bytes.count }
-
-        mutating func byte() throws(IETF.RFC.`1035`.Message.Failure) -> UInt8 {
-            guard index < bytes.count else { throw .truncated }
-            defer { index += 1 }
-            return bytes[index].bitPattern
-        }
-
         mutating func uint16() throws(IETF.RFC.`1035`.Message.Failure) -> UInt16 {
-            guard bytes.count - index >= 2,
-                let value = UInt16(bytes: bytes[index..<index + 2], endianness: .big)
-            else {
-                index = bytes.count
-                throw .truncated
-            }
-            index += 2
+            guard let value = UInt16(bytes: rest.prefix(2), endianness: .big) else { throw .truncated }
+            rest = rest.dropFirst(2)
             return value
         }
 
         mutating func uint32() throws(IETF.RFC.`1035`.Message.Failure) -> UInt32 {
-            guard bytes.count - index >= 4,
-                let value = UInt32(bytes: bytes[index..<index + 4], endianness: .big)
-            else {
-                index = bytes.count
-                throw .truncated
-            }
-            index += 4
+            guard let value = UInt32(bytes: rest.prefix(4), endianness: .big) else { throw .truncated }
+            rest = rest.dropFirst(4)
             return value
         }
 
-        mutating func take(_ count: Int) throws(IETF.RFC.`1035`.Message.Failure) -> [Byte] {
-            guard count >= 0, bytes.count - index >= count else { throw .truncated }
-            let slice = bytes[index..<index + count]
-            index += count
+        mutating func take(_ count: UInt16) throws(IETF.RFC.`1035`.Message.Failure) -> [Byte] {
+            let slice = rest.prefix(Int(count))
+            guard slice.count == Int(count) else { throw .truncated }
+            rest = rest.dropFirst(Int(count))
             return Array(slice)
         }
 
         func expectEnd() throws(IETF.RFC.`1035`.Message.Failure) {
-            guard isAtEnd else { throw .trailingData(bytes.count - index) }
+            guard rest.isEmpty else { throw .trailingData(rest.count) }
         }
     }
 
@@ -65,78 +46,57 @@
 
         private static var discriminantMask: UInt8 { 0xC0 }
 
-        private static var labelDiscriminant: UInt8 { 0x00 }
-
         private static var pointerDiscriminant: UInt8 { 0xC0 }
 
         private static var lengthMask: UInt8 { 0x3F }
 
         mutating func name() throws(IETF.RFC.`1035`.Message.Failure) -> IETF.RFC.`1035`.Domain {
-            var rawLabels: [[Byte]] = []
+            var labels: [IETF.RFC.`1035`.Domain.Label] = []
             var totalLength = 0
-            var position = index
+            var cursor = rest
             var followedPointer = false
-            var cursorAfter = index
             var lowestPointerPosition = Int.max
 
             while true {
-                guard position < bytes.count else { throw .truncated }
-                let lengthOctet = bytes[position].bitPattern
+                let position = cursor.startIndex
+                guard let lengthOctet = cursor.popFirst()?.bitPattern else { throw .truncated }
 
                 switch lengthOctet & Self.discriminantMask {
-                case Self.labelDiscriminant:
-                    let labelLength = Int(lengthOctet & Self.lengthMask)
+                case 0x00:
+                    let labelLength = lengthOctet & Self.lengthMask
                     if labelLength == 0 {
-
-                        totalLength += 1
-                        if !followedPointer { cursorAfter = position + 1 }
-                        index = cursorAfter
-                        return try Self.assemble(rawLabels)
+                        if !followedPointer { rest = cursor }
+                        return try Self.domain(labels)
                     }
-                    let labelStart = position + 1
-                    let labelEnd = labelStart + labelLength
-                    guard labelEnd <= bytes.count else { throw .truncated }
-                    totalLength += 1 + labelLength
+                    let label = try IETF.RFC.`1035`.Domain.Label(from: &cursor, length: labelLength)
+                    totalLength &+= 1 &+ Int(labelLength)
                     guard totalLength <= IETF.RFC.`1035`.Domain.Limits.maxLength else {
                         throw .nameTooLong
                     }
-                    rawLabels.append(Array(bytes[labelStart..<labelEnd]))
-                    position = labelEnd
+                    labels.append(label)
 
                 case Self.pointerDiscriminant:
-                    guard position + 1 < bytes.count else { throw .truncated }
-                    let offset =
-                        (Int(lengthOctet & Self.lengthMask) << 8)
-                        | Int(bytes[position + 1].bitPattern)
+                    guard let low = cursor.popFirst()?.bitPattern else { throw .truncated }
+                    let offset = Int(UInt16(lengthOctet & Self.lengthMask) << 8 | UInt16(low))
                     guard offset < position else { throw .pointerNotBackward }
                     guard position < lowestPointerPosition else { throw .pointerLoop }
                     lowestPointerPosition = position
                     if !followedPointer {
-                        cursorAfter = position + 2
+                        rest = cursor
                         followedPointer = true
                     }
-                    position = offset
+                    cursor = bytes.dropFirst(offset)
 
                 default:
-
                     throw .reservedLabelBits
                 }
             }
         }
 
-        private static func assemble(_ rawLabels: [[Byte]]) throws(IETF.RFC.`1035`.Message.Failure) -> IETF.RFC.`1035`.Domain {
-            guard !rawLabels.isEmpty else { return .root }
-
-            var labels: [IETF.RFC.`1035`.Domain.Label] = []
-            labels.reserveCapacity(rawLabels.count)
-            for raw in rawLabels {
-                do throws(IETF.RFC.`1035`.Domain.Label.Error) {
-                    labels.append(try IETF.RFC.`1035`.Domain.Label(octets: raw))
-                } catch {
-                    throw .invalidLabel(error)
-                }
-            }
-
+        private static func domain(
+            _ labels: [IETF.RFC.`1035`.Domain.Label]
+        ) throws(IETF.RFC.`1035`.Message.Failure) -> IETF.RFC.`1035`.Domain {
+            guard !labels.isEmpty else { return .root }
             do throws(IETF.RFC.`1035`.Domain.Error) {
                 return try IETF.RFC.`1035`.Domain(labels: labels)
             } catch {
@@ -154,39 +114,7 @@
             return IETF.RFC.`1035`.Question(name: name, type: type, class: recordClass)
         }
 
-        mutating func resourceRecord() throws(IETF.RFC.`1035`.Message.Failure) -> IETF.RFC.`1035`.ResourceRecord {
-            let name = try self.name()
-            let type = IETF.RFC.`1035`.RecordType(rawValue: try uint16())
-            let recordClass = IETF.RFC.`1035`.RecordClass(rawValue: try uint16())
-            let ttl = try uint32()
-            let rdlength = Int(try uint16())
-            let rdataEnd = index + rdlength
-            guard rdataEnd <= bytes.count else { throw .truncated }
-
-            let data = try recordData(type: type, rdlength: rdlength, rdataEnd: rdataEnd)
-            guard index == rdataEnd else { throw .rdataLengthMismatch }
-
-            return IETF.RFC.`1035`.ResourceRecord(
-                name: name,
-                type: type,
-                class: recordClass,
-                ttl: ttl,
-                data: data
-            )
-        }
-
-        mutating func characterString() throws(IETF.RFC.`1035`.Message.Failure) -> IETF.RFC.`1035`.CharacterString {
-            let length = Int(try byte())
-            let content = try take(length)
-
-            do throws(IETF.RFC.`1035`.CharacterString.Error) {
-                return try IETF.RFC.`1035`.CharacterString(bytes: content)
-            } catch {
-                throw .invalidCharacterString(error)
-            }
-        }
-
-        private mutating func address(_ rdlength: Int) throws(IETF.RFC.`1035`.Message.Failure) -> IETF.RFC.`1035`.ResourceRecord.A {
+        private mutating func address(_ rdlength: UInt16) throws(IETF.RFC.`1035`.Message.Failure) -> IETF.RFC.`1035`.ResourceRecord.A {
             let octets = try take(rdlength)
             do throws(IETF.RFC.`1035`.ResourceRecord.A.Error) {
                 return try IETF.RFC.`1035`.ResourceRecord.A(octets: octets)
@@ -195,9 +123,9 @@
             }
         }
 
-        private mutating func recordData(
+        mutating func recordData(
             type: IETF.RFC.`1035`.RecordType,
-            rdlength: Int,
+            rdlength: UInt16,
             rdataEnd: Int
         ) throws(IETF.RFC.`1035`.Message.Failure) -> IETF.RFC.`1035`.ResourceRecord.Data {
             switch type {
@@ -240,8 +168,8 @@
 
             case .txt:
                 var strings: [IETF.RFC.`1035`.CharacterString] = []
-                while index < rdataEnd {
-                    strings.append(try characterString())
+                while rest.startIndex < rdataEnd, let length = rest.popFirst()?.bitPattern {
+                    strings.append(try IETF.RFC.`1035`.CharacterString(from: &self, length: length))
                 }
                 return .txt(strings)
 

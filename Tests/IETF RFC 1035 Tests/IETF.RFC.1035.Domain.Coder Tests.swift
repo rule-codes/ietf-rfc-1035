@@ -51,6 +51,15 @@
         }
 
         @Test
+        func `a malformed label restores the cursor`() {
+            var input = [Byte](utf8: "example-.com")[...]
+            #expect(throws: IETF.RFC.`1035`.Domain.Label.Error.endsWithHyphen("example-")) {
+                try IETF.RFC.`1035`.Domain.Label.coder.parse(&input)
+            }
+            #expect(input.count == 12)
+        }
+
+        @Test
         func `a label round-trips`() throws {
             let label = try IETF.RFC.`1035`.Domain.Label("example")
             #expect(try IETF.RFC.`1035`.Domain.Label.coder.serialize(label) == [Byte](utf8: "example"))
