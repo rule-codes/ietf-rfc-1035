@@ -3,7 +3,7 @@
     "place": "Sources/IETF RFC 1035/Absorbed swift-rfc-1035-coder/IETF.RFC.1035.Domain+ASCII.swift serialize call",
     "digest": "9411edeacc636b62-5f0dccde5cefe58c",
     "claim": "safe",
-    "reason": "rawValue holds only ASCII. It is the text whose parts labels(of:separator:label:) read as valid labels, with periods between them, or what name(of:) joins from labels with periods, or the period of root; validate(_:) and presentation(of:) of Label let no byte from 0x80 into a label.",
+    "reason": "rawValue holds only ASCII. It is the text whose parts labels(of:separator:label:) read as valid labels, with periods between them, or what joined(separator:) makes of labels with periods between them, or the period of root; validate(_:) and presentation(of:) of Label let no byte from 0x80 into a label.",
     "writer": 9661
   },
   {
