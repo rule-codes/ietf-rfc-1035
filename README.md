@@ -1,16 +1,26 @@
 # ietf-rfc-1035
 
+An independent implementation of IETF RFC 1035. Not affiliated with, endorsed by or certified by the IETF.
+
 Domain model for RFC 1035, Domain Names - Implementation and Specification: IETF.RFC.1035.Domain and its Labels (the section 2.3.1 preferred syntax through init(_:), arbitrary section 3.1 octets through Label(octets:) with the section 5.1 escaping in rawValue), Message, Header, Question, ResourceRecord with its typed Data (A, NS...
 
 Class: standard.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
 - `.package(url: "https://github.com/rule-codes/ietf-rfc-1035", branch: "main")`
 - `.product(name: "IETF RFC 1035", package: "ietf-rfc-1035")`
 - `.product(name: "IETF RFC 1035 Foundation Integration", package: "ietf-rfc-1035")`
+
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
 
 ## Products
 
@@ -51,6 +61,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `IETF.RFC.1035.Message.Coder` (struct)
 - `IETF.RFC.1035.Message.Coder.Failure` (typealias)
 - `IETF.RFC.1035.Message.Coder.Output` (typealias)
+- `IETF.RFC.1035.Message.Error` (enum)
 - `IETF.RFC.1035.Message.Failure` (enum)
 - `IETF.RFC.1035.Message.Header` (struct)
 - `IETF.RFC.1035.Message.Header.Kind` (enum)
@@ -64,4 +75,5 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `IETF.RFC.1035.ResourceRecord.A` (struct)
 - `IETF.RFC.1035.ResourceRecord.A.Error` (enum)
 - `IETF.RFC.1035.ResourceRecord.Data` (enum)
+- `IETF.RFC.1035.ResourceRecord.Error` (enum)
 - `IETF.RFC.1035.ResourceRecord.SOA` (struct)
