@@ -20,6 +20,8 @@
             case rdataLengthMismatch
 
             case nonzeroReserved
+
+            case tooManyQuestions(_ count: Int)
         }
     }
 
@@ -51,7 +53,10 @@
                 return "Decoded RDATA length did not match RDLENGTH"
 
             case .nonzeroReserved:
-                return "Header Z (reserved) bits were nonzero"
+                return "Header Z (reserved) bit was nonzero"
+
+            case .tooManyQuestions(let count):
+                return "Standard query has too many questions (\(count), maximum 1)"
             }
         }
     }

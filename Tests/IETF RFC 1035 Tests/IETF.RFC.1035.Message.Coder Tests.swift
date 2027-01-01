@@ -320,10 +320,35 @@
         @Test
         func `a nonzero Z bit in the header is rejected`() {
             var bytes = Hex.bytes(Vectors.queryExampleA)
-            bytes[3] = Byte(bitPattern: 0x10)
+            bytes[3] = Byte(bitPattern: 0x40)
             var input = bytes[...]
             #expect(throws: IETF.RFC.`1035`.Message.Failure.nonzeroReserved) {
                 try IETF.RFC.`1035`.Message.coder.parse(&input)
+            }
+        }
+    }
+
+    extension `IETF.RFC.1035.Message.Coder Tests`.`Structure` {
+
+        @Test
+        func `RFC 4035 section 3.2: a message with the AD and CD bits is read and written`() throws {
+            var bytes = Hex.bytes(Vectors.queryExampleA)
+            bytes[3] = Byte(bitPattern: 0x30)
+            var input = bytes[...]
+            let message = try IETF.RFC.`1035`.Message.coder.parse(&input)
+            #expect(message.header.options == [.recursionDesired, .authenticData, .checkingDisabled])
+            #expect(try IETF.RFC.`1035`.Message.coder.serialize(message) == bytes)
+        }
+
+        @Test
+        func `RFC 9619 section 4: a message of opcode 0 with two questions is refused`() {
+            let question = "00" + "00010001"
+            for flags in ["0000", "8000"] {
+                var input = Hex.bytes("0000" + flags + "0002" + "000000000000" + question + question)[...]
+                #expect(throws: IETF.RFC.`1035`.Message.Failure.tooManyQuestions(2)) {
+                    try IETF.RFC.`1035`.Message.coder.parse(&input)
+                }
+                #expect(input.count == 22)
             }
         }
     }
@@ -397,20 +422,21 @@
         }
 
         @Test
-        func `reads a name of 255 octets of labels and refuses one more`() throws {
-            let label = "3f" + String(repeating: "61", count: 63)
-            let three = String(repeating: label, count: 3)
-            let read = try names([three + "3e" + String(repeating: "61", count: 62) + "00"])
-            #expect(read.first?.name.utf8.count == 254)
-            #expect(throws: IETF.RFC.`1035`.Message.Failure.nameTooLong) { try names([three + label + "00"]) }
+        func `reads a name of 255 octets and refuses one more`() throws {
+            let three = String(repeating: "3f" + String(repeating: "61", count: 63), count: 3)
+            let read = try names([three + "3d" + String(repeating: "61", count: 61) + "00"])
+            #expect(read.first?.name.utf8.count == 253)
+            #expect(throws: IETF.RFC.`1035`.Message.Failure.nameTooLong) {
+                try names([three + "3e" + String(repeating: "61", count: 62) + "00"])
+            }
         }
 
         @Test
-        func `refuses a name whose text form is too long`() {
+        func `RFC 2181 section 11: reads a name whose text form is longer than 255 characters`() throws {
             let label = "3f" + String(repeating: "ff", count: 63)
-            #expect(throws: IETF.RFC.`1035`.Message.Failure.invalidDomain(.tooLong(505))) {
-                try names([label + label + "00"])
-            }
+            let read = try names([label + label + "00"])
+            #expect(read.first?.labels.map(\.octets.count) == [63, 63])
+            #expect(read.first?.name.utf8.count == 505)
         }
 
         @Test

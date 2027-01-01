@@ -44,6 +44,9 @@ extension IETF.RFC.`1035`.Message {
         guard longest <= Self.maxSectionCount else {
             throw .sectionTooLong(longest)
         }
+        guard header.opcode != .query || questions.count <= 1 else {
+            throw .tooManyQuestions(questions.count)
+        }
         self.init(
             __unchecked: (),
             header: header,

@@ -70,7 +70,7 @@
         @Test
         func `a section of 65535 questions round-trips`() throws {
             let message = try IETF.RFC.`1035`.Message(
-                header: IETF.RFC.`1035`.Message.Header(id: 1, kind: .query),
+                header: IETF.RFC.`1035`.Message.Header(id: 1, kind: .query, opcode: .status),
                 questions: [IETF.RFC.`1035`.Question](
                     repeating: IETF.RFC.`1035`.Question(name: .root, type: .a),
                     count: 65535

@@ -41,7 +41,7 @@ extension IETF.RFC.`1035`.Domain: Hashable {
     }
 
     public static func == (lhs: Self, rhs: String) -> Bool {
-        lhs.folded == rhs.lowercased()
+        lhs.folded.utf8.elementsEqual(ASCII.convert(rhs, to: .lower).utf8)
     }
 }
 
@@ -85,11 +85,6 @@ extension IETF.RFC.`1035`.Domain {
             throw Error.empty
         }
 
-        let length = bytes.count
-        guard length <= Limits.maxLength else {
-            throw Error.tooLong(length)
-        }
-
         var labels: [Label] = []
         var start = bytes.startIndex
         func append(_ part: Bytes.SubSequence) throws(Error) {
@@ -116,9 +111,7 @@ extension IETF.RFC.`1035`.Domain {
             throw Error.empty
         }
 
-        guard labels.count <= Limits.maxLabels else {
-            throw Error.tooManyLabels
-        }
+        try checkLimits(of: labels)
 
         return labels
     }
@@ -160,10 +153,8 @@ extension IETF.RFC.`1035`.Domain {
             }
         }
         allLabels.append(contentsOf: labels)
+        try Self.checkLimits(of: allLabels)
         let newName = allLabels.joined(separator: ".")
-        guard newName.count <= Limits.maxLength else {
-            throw Error.tooLong(newName.count)
-        }
 
         return IETF.RFC.`1035`.Domain(__unchecked: (), rawValue: newName, labels: allLabels)
     }
@@ -203,14 +194,9 @@ extension IETF.RFC.`1035`.Domain {
             throw Error.empty
         }
 
-        guard labels.count <= Limits.maxLabels else {
-            throw Error.tooManyLabels
-        }
+        try Self.checkLimits(of: labels)
 
         let name = labels.joined(separator: ".")
-        guard name.count <= Limits.maxLength else {
-            throw Error.tooLong(name.count)
-        }
 
         self.init(__unchecked: (), rawValue: name, labels: labels)
     }

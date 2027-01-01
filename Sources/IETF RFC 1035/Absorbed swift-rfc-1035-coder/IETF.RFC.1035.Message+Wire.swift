@@ -10,6 +10,9 @@
             let arcount = Int(try reader.uint16())
 
             let header = try IETF.RFC.`1035`.Message.Header(id: id, flags: flags)
+            guard header.opcode != .query || qdcount <= 1 else {
+                throw .tooManyQuestions(qdcount)
+            }
 
             var questions: [IETF.RFC.`1035`.Question] = []
             questions.reserveCapacity(qdcount)

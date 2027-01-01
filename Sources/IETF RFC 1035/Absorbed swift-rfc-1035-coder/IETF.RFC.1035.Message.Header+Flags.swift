@@ -7,14 +7,14 @@
 
         static let opcodeShift: UInt16 = 11
 
-        static let reservedMask: UInt16 = 0x0070
+        static let reservedMask: UInt16 = 0x0040
 
         static let rcodeMask: UInt16 = 0x000F
     }
 
     extension IETF.RFC.`1035`.Message.Header.Options {
 
-        static let mask: UInt16 = 0x0780
+        static let mask: UInt16 = 0x07B0
 
         var flags: UInt16 {
             rawValue & Self.mask

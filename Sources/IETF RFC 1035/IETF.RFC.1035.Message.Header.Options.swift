@@ -16,4 +16,8 @@ extension IETF.RFC.`1035`.Message.Header.Options {
     public static let recursionDesired = Self(rawValue: 0x0100)
 
     public static let recursionAvailable = Self(rawValue: 0x0080)
+
+    public static let authenticData = Self(rawValue: 0x0020)
+
+    public static let checkingDisabled = Self(rawValue: 0x0010)
 }

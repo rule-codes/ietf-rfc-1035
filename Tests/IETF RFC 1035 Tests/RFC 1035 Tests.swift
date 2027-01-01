@@ -78,7 +78,7 @@ extension `RFC 1035 Tests` {
         func `Fails with too long domain`() throws {
             let longLabel = String(repeating: "a", count: 63)
             let longDomain = Array(repeating: longLabel, count: 5).joined(separator: ".")
-            #expect(throws: IETF.RFC.`1035`.Domain.Error.tooLong(319)) {
+            #expect(throws: IETF.RFC.`1035`.Domain.Error.tooLong(321)) {
                 _ = try IETF.RFC.`1035`.Domain(longDomain)
             }
         }

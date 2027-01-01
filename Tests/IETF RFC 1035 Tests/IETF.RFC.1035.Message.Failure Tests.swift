@@ -14,7 +14,8 @@
             (.nameTooLong, "Assembled domain name exceeded 255 octets"),
             (.invalidDomain(.empty), "Invalid domain name on the wire: Domain name cannot be empty"),
             (.rdataLengthMismatch, "Decoded RDATA length did not match RDLENGTH"),
-            (.nonzeroReserved, "Header Z (reserved) bits were nonzero"),
+            (.nonzeroReserved, "Header Z (reserved) bit was nonzero"),
+            (.tooManyQuestions(2), "Standard query has too many questions (2, maximum 1)"),
         ])
         func `each failure says what is wrong with the message`(failure: IETF.RFC.`1035`.Message.Failure, text: String) {
             #expect(failure.description == text)

@@ -8,20 +8,53 @@ struct `IETF.RFC.1035.Domain Tests` {
 
     private static let octets63 = String(repeating: "a", count: 63)
 
-    private static let characters255 = [octets63, octets63, octets63, octets63].joined(separator: ".")
+    private static let octets61 = String(repeating: "a", count: 61)
+
+    private static let longest = [octets63, octets63, octets63, octets61].joined(separator: ".")
 
     @Test
-    func `a name of 255 characters is the longest`() throws {
-        let name = Self.characters255
-        #expect(name.utf8.count == 255)
+    func `a name of 255 octets, its length octets and the root counted, is the longest`() throws {
+        let name = Self.longest
+        #expect(name.utf8.count == 253)
         #expect(try Domain(name).labels.count == 4)
-        #expect(throws: Domain.Error.tooLong(256)) { try Domain(name + ".") }
+        #expect(try Domain(name + ".").labels.count == 4)
+        #expect(throws: Domain.Error.tooLong(256)) { try Domain(name + "a") }
+        #expect(throws: Domain.Error.tooLong(256)) { try Domain(ascii: [Byte](utf8: name + "a")) }
 
         let labels = try Domain(name).labels
         #expect(try Domain(labels: labels).name == name)
         #expect(throws: Domain.Error.tooLong(257)) {
             try Domain(labels: labels + [Domain.Label("b")])
         }
+    }
+
+    @Test
+    func `RFC 2181 section 11: the limit of a name counts octets, not the text of their escapes`() throws {
+        let binary = try Domain.Label(octets: [Byte](repeating: Byte(bitPattern: 0xFF), count: 63))
+        let last = try Domain.Label(octets: [Byte](repeating: Byte(bitPattern: 0x00), count: 61))
+        let name = try Domain(labels: [binary, binary, binary, last])
+        #expect(name.labels.map(\.octets.count) == [63, 63, 63, 61])
+        #expect(throws: Domain.Error.tooLong(256)) {
+            try Domain(labels: [binary, binary, binary, Domain.Label(octets: last.octets + [Byte(bitPattern: 0x00)])])
+        }
+
+        let parent = try Domain(labels: [binary, binary, binary])
+        #expect(try parent.addingSubdomain(Self.octets61).labels.count == 4)
+        #expect(throws: Domain.Error.tooLong(256)) { try parent.addingSubdomain(Self.octets61 + "a") }
+    }
+
+    @Test
+    func `RFC 4343 section 3: only the case of ASCII letters is ignored beside a text`() throws {
+        let domain = try Domain("k.com")
+        #expect(domain == "K.COM")
+        #expect(!(domain == "\u{212A}.com"))
+        #expect(!(domain == "k.co"))
+
+        let label = try Domain.Label("k")
+        #expect(label == "K")
+        #expect("K" == label)
+        #expect(!(label == "\u{212A}"))
+        #expect(!("\u{212A}" == label))
     }
 
     @Test
@@ -88,19 +121,19 @@ struct `IETF.RFC.1035.Domain Tests` {
 
     @Test
     func `a subdomain keeps the limits of a name`() throws {
-        let com = try Domain("com")
+        let single = try Domain("a")
         let labels = [String](repeating: "a", count: 126)
-        #expect(try com.addingSubdomain(labels).labels.count == 127)
-        #expect(throws: Domain.Error.tooManyLabels) { try com.addingSubdomain(labels + ["a"]) }
+        #expect(try single.addingSubdomain(labels).labels.count == 127)
+        #expect(throws: Domain.Error.tooManyLabels) { try single.addingSubdomain(labels + ["a"]) }
 
         let octets63 = Self.octets63
-        let long = try Domain(octets63)
-        #expect(try long.addingSubdomain(octets63, octets63, octets63).name == Self.characters255)
+        let long = try Domain(Self.octets61)
+        #expect(try long.addingSubdomain(octets63, octets63, octets63).name == Self.longest)
         #expect(throws: Domain.Error.tooLong(257)) {
             try long.addingSubdomain("b", octets63, octets63, octets63)
         }
         #expect(throws: Domain.Error.invalidLabel(.startsWithDigit("3a"))) {
-            try com.addingSubdomain("3a")
+            try single.addingSubdomain("3a")
         }
     }
 

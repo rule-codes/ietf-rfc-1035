@@ -52,7 +52,7 @@
 
         mutating func name() throws(IETF.RFC.`1035`.Message.Failure) -> IETF.RFC.`1035`.Domain {
             var labels: [IETF.RFC.`1035`.Domain.Label] = []
-            var totalLength = 0
+            var totalLength = 1
             var cursor = rest
             var followedPointer = false
             var lowestPointerPosition = Int.max

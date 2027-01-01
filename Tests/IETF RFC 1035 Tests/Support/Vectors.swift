@@ -25,7 +25,7 @@
             + "c00c00010001000000510004ac4293f3"
 
         static func questions(_ names: [String]) -> ArraySlice<Byte> {
-            var hex = "00000000" + Hex.string(UInt16(names.count).bigEndianBytes) + "000000000000"
+            var hex = "00001000" + Hex.string(UInt16(names.count).bigEndianBytes) + "000000000000"
             for name in names {
                 hex += name + "00010001"
             }

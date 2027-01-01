@@ -36,11 +36,11 @@ extension IETF.RFC.`1035`.Domain.Label: Hashable {
     }
 
     public static func == (lhs: Self, rhs: String) -> Bool {
-        lhs.folded == rhs.lowercased()
+        lhs.folded.utf8.elementsEqual(ASCII.convert(rhs, to: .lower).utf8)
     }
 
     public static func == (lhs: String, rhs: Self) -> Bool {
-        lhs.lowercased() == rhs.folded
+        rhs == lhs
     }
 }
 

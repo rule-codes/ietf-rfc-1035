@@ -63,24 +63,34 @@
             }
 
             @Test
-            func `flags never emits the reserved Z bits`() {
+            func `RFC 4035 section 3.2: the AD and CD bits are options that round-trip`() throws {
+                #expect(Header(id: 0, kind: .response, options: .authenticData).flags == 0x8020)
+                #expect(Header(id: 0, kind: .query, options: .checkingDisabled).flags == 0x0010)
+                #expect(try Header(id: 0, flags: 0x8020).options == .authenticData)
+                #expect(try Header(id: 0, flags: 0x0010).options == .checkingDisabled)
+                #expect(
+                    try Header(id: 0, flags: 0x81B0).options
+                        == [.recursionDesired, .recursionAvailable, .authenticData, .checkingDisabled]
+                )
+            }
+
+            @Test
+            func `flags never emits the reserved Z bit`() {
                 let header = Header(
                     id: 0xFFFF,
                     kind: .response,
                     opcode: IETF.RFC.`1035`.Message.Header.Opcode(rawValue: 15),
                     rcode: IETF.RFC.`1035`.Message.Header.Rcode(rawValue: 15),
-                    options: [.authoritativeAnswer, .truncation, .recursionDesired, .recursionAvailable]
+                    options: [.authoritativeAnswer, .truncation, .recursionDesired, .recursionAvailable, .authenticData, .checkingDisabled]
                 )
-                #expect(header.flags & 0x0070 == 0)
-                #expect(header.flags == 0xFF8F)
+                #expect(header.flags & 0x0040 == 0)
+                #expect(header.flags == 0xFFBF)
             }
 
             @Test
             func `decoding rejects a nonzero Z`() {
-                for zBit: UInt16 in [0x0010, 0x0020, 0x0040] {
-                    #expect(throws: IETF.RFC.`1035`.Message.Failure.nonzeroReserved) {
-                        _ = try Header(id: 0, flags: 0x0100 | zBit)
-                    }
+                #expect(throws: IETF.RFC.`1035`.Message.Failure.nonzeroReserved) {
+                    _ = try Header(id: 0, flags: 0x0140)
                 }
             }
 
