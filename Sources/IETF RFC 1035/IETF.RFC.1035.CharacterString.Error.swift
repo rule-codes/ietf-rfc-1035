@@ -1,6 +1,6 @@
 extension IETF.RFC.`1035`.CharacterString {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
 
         case tooLong(_ length: Int)
     }

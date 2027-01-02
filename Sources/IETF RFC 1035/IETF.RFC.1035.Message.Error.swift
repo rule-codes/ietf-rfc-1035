@@ -1,6 +1,6 @@
 extension IETF.RFC.`1035`.Message {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
 
         case sectionTooLong(_ count: Int)
 

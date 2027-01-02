@@ -38,4 +38,8 @@
             IETF.RFC.`1035`.Message.serialize(output, into: &buffer)
         }
     }
+
+    extension IETF.RFC.`1035`.Message.Coder: Swift.Sendable where Input: Swift.Sendable, Buffer: Swift.Sendable {}
+    extension IETF.RFC.`1035`.Message.Coder: Swift.Equatable where Input: Swift.Equatable, Buffer: Swift.Equatable {}
+    extension IETF.RFC.`1035`.Message.Coder: Swift.Hashable where Input: Swift.Hashable, Buffer: Swift.Hashable {}
 #endif

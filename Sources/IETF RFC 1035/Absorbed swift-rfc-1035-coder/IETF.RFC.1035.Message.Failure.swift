@@ -1,7 +1,7 @@
 #if Coder
     extension IETF.RFC.`1035`.Message {
 
-        public enum Failure: Swift::Error, Sendable, Equatable {
+        public enum Failure: Swift::Error, Equatable {
 
             case truncated
 

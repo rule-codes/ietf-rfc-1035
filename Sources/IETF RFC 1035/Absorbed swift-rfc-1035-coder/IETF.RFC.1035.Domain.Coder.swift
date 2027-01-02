@@ -34,4 +34,8 @@
             buffer.append(utf8: output.description)
         }
     }
+
+    extension IETF.RFC.`1035`.Domain.Coder: Swift.Sendable where Input: Swift.Sendable, Buffer: Swift.Sendable {}
+    extension IETF.RFC.`1035`.Domain.Coder: Swift.Equatable where Input: Swift.Equatable, Buffer: Swift.Equatable {}
+    extension IETF.RFC.`1035`.Domain.Coder: Swift.Hashable where Input: Swift.Hashable, Buffer: Swift.Hashable {}
 #endif

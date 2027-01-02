@@ -1,6 +1,6 @@
 extension IETF.RFC.`1035`.ResourceRecord {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
 
         case dataTooLong(_ length: Int)
     }

@@ -2,7 +2,7 @@ public import Byte
 
 extension IETF.RFC.`1035`.Domain.Label {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
 
         case empty
 
