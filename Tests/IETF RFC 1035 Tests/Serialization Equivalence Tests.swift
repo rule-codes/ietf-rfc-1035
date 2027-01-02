@@ -36,7 +36,7 @@
 
             @Test
             func `A domain parses through ASCII.Parseable`() throws {
-                let domain = try IETF.RFC.`1035`.Domain(ascii: [Byte](utf8: "example.com"))
+                let domain = try IETF.RFC.`1035`.Domain(ascii: "example.com")
                 #expect(domain.serialized == [Byte](utf8: "example.com"))
                 #expect(String(ascii: domain) == "example.com")
             }

@@ -10,7 +10,7 @@ struct `IETF.RFC.1035.Domain.Label Tests` {
     func `every letter, digit and hyphen has its place in a label`() throws {
         for byte in UInt8.min...UInt8.max {
             let scalar = Unicode.Scalar(byte)
-            let bytes = [0x61, byte, 0x7A].map(Byte.init(bitPattern:))
+            let bytes = [Byte](bitPatterns: [0x61, byte, 0x7A])
             if ("a"..."z").contains(scalar) || ("A"..."Z").contains(scalar) || ("0"..."9").contains(scalar)
                 || scalar == "-"
             {
@@ -18,7 +18,7 @@ struct `IETF.RFC.1035.Domain.Label Tests` {
             } else {
                 #expect(
                     throws: Label.Error.invalidCharacters(
-                        String(decoding: bytes.map(\.bitPattern), as: UTF8.self),
+                        String(decoding: bytes, as: UTF8.self),
                         byte: Byte(bitPattern: byte),
                         reason: "Only letters, digits, and hyphens allowed"
                     )

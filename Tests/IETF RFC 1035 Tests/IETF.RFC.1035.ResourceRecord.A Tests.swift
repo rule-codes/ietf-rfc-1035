@@ -24,7 +24,7 @@ extension `IETF.RFC.1035.ResourceRecord.A Tests` {
 
         @Test
         func `An A record keeps the order of its octets`() throws {
-            let octets = [93, 184, 216, 34].map(Byte.init(bitPattern:))
+            let octets = [Byte](bitPatterns: [93, 184, 216, 34])
             let address = try IETF.RFC.`1035`.ResourceRecord.A(octets: octets)
             #expect(address == IETF.RFC.`1035`.ResourceRecord.A(93, 184, 216, 34))
             #expect(address.octets == octets)

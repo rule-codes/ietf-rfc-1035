@@ -24,6 +24,6 @@ extension IETF.RFC.`1035`.CharacterString {
     }
 
     public init(_ text: some StringProtocol) throws(Error) {
-        try self.init(bytes: text.utf8.map(Byte.init(bitPattern:)))
+        try self.init(bytes: [Byte](bitPatterns: text.utf8))
     }
 }

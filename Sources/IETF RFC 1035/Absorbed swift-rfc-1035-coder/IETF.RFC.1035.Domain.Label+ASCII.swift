@@ -21,7 +21,7 @@
             into buffer: inout Buffer
         ) where Buffer.Element == Byte {
             let raw = value.rawValue
-            buffer.append(contentsOf: raw.utf8.lazy.map(Byte.init(bitPattern:)))
+            buffer.append(bitPatterns: raw.utf8)
         }
     }
 #endif

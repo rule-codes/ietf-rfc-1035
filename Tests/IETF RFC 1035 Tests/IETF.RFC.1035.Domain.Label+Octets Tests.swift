@@ -56,7 +56,7 @@ extension `IETF.RFC.1035.Domain.Label+Octets Tests` {
 
         @Test
         func `An escape ends where the next octet begins`() throws {
-            let octets = [0x00, 0x31, 0x32, 0x5C, 0x33, 0xFF, 0x39].map(Byte.init(bitPattern:))
+            let octets = [Byte](bitPatterns: [0x00, 0x31, 0x32, 0x5C, 0x33, 0xFF, 0x39])
             let label = try IETF.RFC.`1035`.Domain.Label(octets: octets)
             #expect(label.rawValue == #"\00012\\3\2559"#)
             #expect(label.octets == octets)
